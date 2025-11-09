@@ -1,55 +1,40 @@
+// src/screens/MapsScreen.js
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ActivityIndicator, Button } from 'react-native';
-import MapView, { Marker, Callout, Polygon } from 'react-native-maps';
-import MapViewDirections from 'react-native-maps-directions';
+import MapView, { Marker, Callout } from 'react-native-maps';
 import { BarCodeScanner } from 'expo-camera';
 import { Badge } from 'react-native-elements';
-import { db, auth } from '../firebaseConfig';
+import { db } from '../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
-import { GeoFirestore } from 'geofirestore';
 
 const MapsScreen = () => {
   const [businesses, setBusinesses] = useState([]);
-  const [geoFences, setGeoFences] = useState([]);
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [filter, setFilter] = useState('All');
-  const [selectedDestination, setSelectedDestination] = useState(null);
   const navigation = useNavigation();
-  const user = auth.currentUser;
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchBusinesses = async () => {
       try {
-        const geoFirestore = new GeoFirestore(db.collection('businesses'));
-        const center = new firebase.firestore.GeoPoint(38.6270, -90.1994);
-        const radius = 5;
-        const businessSnapshot = await geoFirestore.near({ center, radius }).get();
-        const businessData = businessSnapshot.docs.map(doc => ({
+        const querySnapshot = await db.collection('businesses').get();
+        const businessData = querySnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data(),
         }));
         setBusinesses(businessData);
-
-        const geoFencesSnap = await db.collection('geoFences').get();
-        const geoFencesData = geoFencesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setGeoFences(geoFencesData);
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching businesses:', error);
       } finally {
         setLoading(false);
       }
     };
-    fetchData();
-
-    const unsubscribeGeo = db.collection('geoFences').onSnapshot(snapshot => {
-      setGeoFences(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    });
-    return () => unsubscribeGeo();
+    fetchBusinesses();
   }, []);
 
   const handleBarCodeScanned = ({ data }) => {
     setScanning(false);
+    // Navigate to QR profile (Dynamic Link)
     navigation.navigate('Details', { id: data.split('/').pop() });
   };
 
@@ -60,21 +45,6 @@ const MapsScreen = () => {
     if (filter === '4+ Stars') return business.rating >= 4;
     return true;
   });
-
-  const getGeoFenceCoordinates = (lat, lng, radiusKm) => {
-    const coordinates = [];
-    const R = 6371;
-    const numPoints = 36;
-    for (let i = 0; i < numPoints; i++) {
-      const angle = (i * 2 * Math.PI) / numPoints;
-      const dx = radiusKm * Math.cos(angle);
-      const dy = radiusKm * Math.sin(angle);
-      const newLat = lat + (dy / R) * (180 / Math.PI);
-      const newLng = lng + (dx / R) * (180 / Math.PI) / Math.cos(lat * Math.PI / 180);
-      coordinates.push({ latitude: newLat, longitude: newLng });
-    }
-    return coordinates;
-  };
 
   if (loading) return <ActivityIndicator style={styles.loading} />;
 
@@ -100,7 +70,7 @@ const MapsScreen = () => {
           <MapView
             style={styles.map}
             initialRegion={{
-              latitude: 38.6270,
+              latitude: 38.6270, // St. Louis
               longitude: -90.1994,
               latitudeDelta: 0.0922,
               longitudeDelta: 0.0421,
@@ -111,47 +81,24 @@ const MapsScreen = () => {
                 key={business.id}
                 coordinate={{ latitude: business.lat, longitude: business.lng }}
                 pinColor={
-                  business.qrCodeUrl ? 'yellow' :
-                  business.isPremium ? 'gold' :
-                  business.rating >= 4 ? 'green' : 'red'
+                  business.qrCodeUrl ? 'yellow' : // QR-certified
+                  business.isPremium ? 'gold' : // Sponsored
+                  business.rating >= 4 ? 'green' : 'red' // High-rated or regular
                 }
               >
-                <Callout onPress={() => navigation.navigate('Details', { id: business.id })}>
+                <Callout
+                  onPress={() => navigation.navigate('Details', { id: business.id })}
+                >
                   <View style={styles.callout}>
                     <Text style={styles.calloutTitle}>{business.name}</Text>
                     <Text>⭐ {business.rating || 'No ratings'}</Text>
                     {business.isPremium && <Badge value="Sponsored" status="success" />}
                     {business.qrCodeUrl && <Badge value="QR-Certified" status="primary" />}
                     <Text>🚻 Amenities: {business.amenities?.join(', ')}</Text>
-                    {user?.isPremium && (
-                      <Button
-                        title="Get Directions"
-                        onPress={() => setSelectedDestination({ latitude: business.lat, longitude: business.lng })}
-                        color="#007bff"
-                      />
-                    )}
                   </View>
                 </Callout>
               </Marker>
             ))}
-            {geoFences.map(fence => (
-              <Polygon
-                key={fence.id}
-                coordinates={getGeoFenceCoordinates(fence.center.latitude, fence.center.longitude, fence.radius)}
-                fillColor="rgba(0, 123, 255, 0.2)"
-                strokeColor="#007bff"
-                strokeWidth={1}
-              />
-            ))}
-            {selectedDestination && user?.isPremium && (
-              <MapViewDirections
-                origin={{ latitude: 38.6270, longitude: -90.1994 }}
-                destination={selectedDestination}
-                apikey="YOUR_GOOGLE_MAPS_API_KEY"
-                strokeWidth={3}
-                strokeColor="#007bff"
-              />
-            )}
           </MapView>
           <Button title="Scan QR" onPress={() => setScanning(true)} color="#007bff" />
         </>

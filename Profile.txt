@@ -1,7 +1,14 @@
+// src/screens/ProfileScreen.js
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  Button,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import { Badge } from 'react-native-elements';
-import * as Sharing from 'expo-sharing';
 import { auth, db } from '../firebaseConfig';
 
 const ProfileScreen = () => {
@@ -10,7 +17,6 @@ const ProfileScreen = () => {
   const [points, setPoints] = useState(0);
   const [badges, setBadges] = useState([]);
   const [qrScans, setQrScans] = useState(0);
-  const [recentScan, setRecentScan] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -20,20 +26,11 @@ const ProfileScreen = () => {
         setName(currentUser.displayName || '');
         try {
           const userDoc = await db.collection('users').doc(currentUser.uid).get();
-          if (userDoc.exists) {
+          if (userDoc.exists()) {
             const data = userDoc.data();
             setPoints(data.points || 0);
             setBadges(data.badges || []);
             setQrScans(data.qrScans || 0);
-          }
-          const scansSnap = await db
-            .collectionGroup('qrScans')
-            .where('userId', '==', currentUser.uid)
-            .orderBy('timestamp', 'desc')
-            .limit(1)
-            .get();
-          if (!scansSnap.empty) {
-            setRecentScan(scansSnap.docs[0].data());
           }
         } catch (error) {
           console.error('Error fetching profile:', error);
@@ -54,7 +51,7 @@ const ProfileScreen = () => {
       await db.collection('users').doc(user.uid).set({
         name,
         email: user.email,
-        points: points + 10,
+        points: points + 10, // 10 points for profile update
         badges: newBadges,
         qrScans,
       }, { merge: true });
@@ -66,9 +63,10 @@ const ProfileScreen = () => {
   };
 
   const handleQrScan = async () => {
+    // Simulate QR scan reward (called from DetailsScreen or MapsScreen)
     try {
       const newScans = qrScans + 1;
-      const newPoints = points + 15;
+      const newPoints = points + 15; // 15 points per QR scan
       const newBadges = newScans >= 10 && !badges.includes('QR Scout')
         ? [...badges, 'QR Scout']
         : badges;
@@ -80,44 +78,8 @@ const ProfileScreen = () => {
       setQrScans(newScans);
       setPoints(newPoints);
       setBadges(newBadges);
-
-      const scanId = `scan${Date.now()}`;
-      const shareUrl = `kleen.est/share/${scanId}`;
-      await db
-        .collection('businesses')
-        .doc('abc123')
-        .collection('qrScans')
-        .doc(scanId)
-        .set({
-          id: scanId,
-          userId: user.uid,
-          businessId: 'abc123',
-          timestamp: new Date(),
-          location: new firebase.firestore.GeoPoint(38.6270, -90.1994),
-          shareUrl,
-        });
-      setRecentScan({ id: scanId, shareUrl });
     } catch (error) {
       console.error('Error updating QR scan:', error);
-    }
-  };
-
-  const handleShare = async () => {
-    if (!recentScan?.shareUrl) return;
-    try {
-      const message = `Just scanned a QR code at a clean restroom with Kleenest! Check it out: ${recentScan.shareUrl} #Kleenest`;
-      await Sharing.shareAsync(recentScan.shareUrl, {
-        dialogTitle: 'Share your QR scan!',
-        mimeType: 'text/plain',
-        UTI: 'public.text',
-        message,
-      });
-      await db.collection('users').doc(user.uid).update({
-        points: points + 20,
-      });
-      setPoints(points + 20);
-    } catch (error) {
-      console.error('Error sharing:', error);
     }
   };
 
@@ -139,15 +101,17 @@ const ProfileScreen = () => {
             <Text style={styles.stat}>📷 QR Scans: {qrScans}</Text>
             <View style={styles.badges}>
               {badges.map(badge => (
-                <Badge key={badge} value={badge} containerStyle={styles.badge} />
+                <Badge
+                  key={badge}
+                  value={badge}
+                  containerStyle={styles.badge}
+                />
               ))}
             </View>
           </View>
           <Button title="Save Profile" onPress={handleSave} color="#007bff" />
+          {/* Simulate QR scan for demo; in practice, called from scanner */}
           <Button title="Simulate QR Scan" onPress={handleQrScan} color="#007bff" />
-          {recentScan && (
-            <Button title="Share QR Scan" onPress={handleShare} color="#007bff" />
-          )}
         </>
       ) : (
         <Button title="Log In" onPress={() => {}} color="#007bff" />
@@ -160,7 +124,13 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
   loading: { flex: 1, justifyContent: 'center' },
   title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
-  input: { borderWidth: 1, borderColor: '#ddd', padding: 12, borderRadius: 8, marginBottom: 16 },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
   stats: { marginBottom: 20 },
   stat: { fontSize: 16, marginBottom: 8 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

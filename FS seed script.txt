@@ -76,7 +76,6 @@ const seedData = async () => {
       id: `scan${i + 1}`,
       userId: `user${Math.floor(Math.random() * 1000) + 1}`,
       businessId: `biz${Math.floor(Math.random() * 100) + 1}`,
-      comment: Math.random() > 0.5 ? `Great restroom at business ${i + 1}!` : null,
       timestamp: new Date(Date.now() - Math.random() * 24 * 60 * 60 * 1000),
       location: new firebase.firestore.GeoPoint(
         38.6270 + (Math.random() * 0.01 - 0.005),
@@ -92,20 +91,6 @@ const seedData = async () => {
         .collection('qrScans')
         .doc(scan.id)
         .set(scan);
-
-      if (Math.random() > 0.7) {
-        await db
-          .collection('businesses')
-          .doc(scan.businessId)
-          .collection('qrScans')
-          .doc(scan.id)
-          .collection('responses')
-          .add({
-            text: `Thank you for your feedback!`,
-            timestamp: new Date(),
-            businessId: scan.businessId,
-          });
-      }
     }
 
     const geoFences = Array.from({ length: 10 }, (_, i) => ({

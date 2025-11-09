@@ -1,0 +1,22 @@
+// App.js (simplified)
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import MapsScreen from './src/screens/MapsScreen';
+import DetailsScreen from './src/screens/DetailsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import BusinessDashboard from './src/screens/BusinessDashboard';
+
+const Stack = createStackNavigator();
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Maps" component={MapsScreen} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+        <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="BusinessDashboard" component={BusinessDashboard} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}

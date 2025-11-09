@@ -1,6 +1,6 @@
 // src/screens/BusinessDashboard.js
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, ScrollView, TextInput, Button } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import { Dimensions } from 'react-native';
 import { StripeProvider } from '@stripe/stripe-react-native';
@@ -11,7 +11,6 @@ const BusinessDashboard = () => {
   const [business, setBusiness] = useState(null);
   const [scans, setScans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [responseText, setResponseText] = useState({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -35,7 +34,7 @@ const BusinessDashboard = () => {
             .orderBy('timestamp', 'desc')
             .limit(24)
             .get();
-          setScans(scansSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+          setScans(scansSnap.docs.map(doc => doc.data()));
         }
       } catch (error) {
         console.error('Error fetching dashboard:', error);
@@ -45,27 +44,6 @@ const BusinessDashboard = () => {
     };
     fetchData();
   }, []);
-
-  const handleRespond = async (scanId) => {
-    if (!responseText[scanId]) return;
-    try {
-      await db
-        .collection('businesses')
-        .doc(business.id)
-        .collection('qrScans')
-        .doc(scanId)
-        .collection('responses')
-        .add({
-          text: responseText[scanId],
-          timestamp: new Date(),
-          businessId: business.id,
-        });
-      setResponseText({ ...responseText, [scanId]: '' });
-      alert('Response submitted!');
-    } catch (error) {
-      console.error('Error submitting response:', error);
-    }
-  };
 
   if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
 
@@ -107,25 +85,6 @@ const BusinessDashboard = () => {
               <Text style={styles.sectionTitle}>Purchase QR Kit ($100)</Text>
               <PaymentForm businessId={business.id} item="qr-kit" />
             </View>
-            <Text style={styles.sectionTitle}>User Feedback</Text>
-            {scans.map(scan => (
-              <View key={scan.id} style={styles.feedback}>
-                <Text style={styles.feedbackText}>
-                  User Comment: {scan.comment || 'No comment'}
-                </Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Respond to user"
-                  value={responseText[scan.id] || ''}
-                  onChangeText={(text) => setResponseText({ ...responseText, [scan.id]: text })}
-                />
-                <Button
-                  title="Submit Response"
-                  onPress={() => handleRespond(scan.id)}
-                  color="#007bff"
-                />
-              </View>
-            ))}
             <Text style={styles.sectionTitle}>QR Scan Analytics (Last 24 Hours)</Text>
             <LineChart
               data={chartData}
@@ -161,9 +120,6 @@ const styles = StyleSheet.create({
   stat: { fontSize: 16, marginBottom: 8 },
   sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 10 },
   paymentSection: { marginBottom: 20 },
-  feedback: { marginBottom: 16, padding: 12, borderWidth: 1, borderColor: '#ddd', borderRadius: 8 },
-  feedbackText: { fontSize: 14, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: '#ddd', padding: 8, borderRadius: 8, marginBottom: 8 },
   chart: { marginVertical: 8, borderRadius: 8 },
   error: { fontSize: 16, color: '#666', textAlign: 'center' },
 });

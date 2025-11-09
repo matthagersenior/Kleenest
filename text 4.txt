@@ -1,83 +1,39 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, Image } from 'react-native';
-import { Badge } from 'react-native-elements';
-import { firebase } from '../firebaseConfig';
-
-const DetailsScreen = ({ route }) => {
-  const [restroom, setRestroom] = useState(null);
-  const [comments, setComments] = useState([]);
-  const [sponsoredBusiness, setSponsoredBusiness] = useState(null);
-
-  useEffect(() => {
-    const db = firebase.firestore();
-    const fetchData = async () => {
-      // Fetch restroom details
-      const restroomDoc = await db.collection('restrooms').doc(route.params?.id).get();
-      setRestroom(restroomDoc.data());
-
-      // Fetch sponsored business
-      const sponsoredQuery = await db.collection('businesses')
-        .where('isPremium', '==', true)
-        .limit(1)
-        .get();
-      setSponsoredBusiness(sponsoredQuery.docs[0]?.data());
-
-      // Fetch comments sorted by user rank
-      const commentsQuery = await db.collection('restrooms')
-        .doc(route.params?.id)
-        .collection('comments')
-        .orderBy('user.rank', 'desc')
-        .get();
-      setComments(commentsQuery.docs.map(doc => doc.data()));
-    };
-    fetchData();
-  }, []);
-
-  return (
-    <View style={styles.container}>
-      {/* Sponsored Ad */}
-      {sponsoredBusiness && (
-        <View style={styles.adContainer}>
-          <Text style={styles.adLabel}>Sponsored</Text>
-          <Image source={{ uri: sponsoredBusiness.adBanner }} style={styles.adImage} />
-          <Text>{sponsoredBusiness.name}</Text>
-        </View>
-      )}
-
-      {/* Restroom Stats */}
-      <View style={styles.statsContainer}>
-        <Text>Usage: {restroom?.usageCount} times this week</Text>
-        <Text>Cleanliness: {restroom?.cleanlinessScore}/5</Text>
-      </View>
-
-      {/* User Reviews */}
-      <FlatList
-        data={comments}
-        keyExtractor={(item) => item.timestamp}
-        renderItem={({ item }) => (
-          <View style={styles.comment}>
-            <View style={styles.userBadges}>
-              <Text>{item.user.name}</Text>
-              {item.user.badges?.map((badge) => (
-                <Badge key={badge} value={badge} status="success" />
-              ))}
-            </View>
-            <Text>{item.text}</Text>
-          </View>
-        )}
-      />
-    </View>
-  );
-};
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  adContainer: { backgroundColor: '#f0f0f0', padding: 12, borderRadius: 8, marginBottom: 16 },
-  adLabel: { color: 'blue', fontWeight: 'bold' },
-  adImage: { width: '100%', height: 100, marginVertical: 8 },
-  statsContainer: { marginBottom: 16 },
-  comment: { marginBottom: 12 },
-  userBadges: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-});
-
-export default DetailsScreen;
+I understand. You'd like to have the 3-year financial projections in a downloadable format. While I can't directly create and provide a downloadable file like a spreadsheet, I can present the data in a structured format that you can easily copy and paste into a spreadsheet program (like Google Sheets or Microsoft Excel).
+Here's the data, organized for easy transfer:
+3-Year Financial Projections (2025-2027)
+Assumptions
+| Assumption | 2025 | 2026 | 2027 |
+|---|---|---|---|
+| Launch Strategy | Hybrid | Hybrid | Hybrid |
+| User Subscription Price | $2.99 | $2.99 | $2.99 |
+| Business Subscription Price | $20 | $20 | $20 |
+| QR Code Kit Price | $15 | $15 | $15 |
+| Ad Revenue ARPU (Monthly) | $0.20 | $0.30 | $0.40 |
+| Free User Percentage | 93% | 85% | 75% |
+| User Growth (vs. previous year) | N/A | 100% | 80% |
+| Business Growth (vs. previous year) | N/A | 60% | 40% |
+| Business Subscription Adoption | 25% | 35% | 45% |
+| User Subscription Rate | 7% | 15% | 25% |
+| QR Code Kit Adoption | 15% | 15% | 15% |
+| Operating Expenses | $1,000,000 | $1,500,000 | $2,000,000 |
+Revenue & Burn Rate
+| Metric | 2025 | 2026 | 2027 |
+|---|---|---|---|
+| Users | 125,000 | 250,000 | 450,000 |
+| Businesses | 3,000 | 4,800 | 6,720 |
+| User Subscriptions | $313,950 | $1,345,500 | $4,036,500 |
+| Business Subscriptions | $180,000 | $403,200 | $725,760 |
+| QR Code Kits | $6,750 | $10,800 | $15,120 |
+| Ad Revenue | $279,000 | $765,000 | $1,620,000 |
+| Total Revenue | $779,700 | $2,509,500 | $6,397,380 |
+| COGS | $6,750 | $10,800 | $15,120 |
+| Gross Profit | $772,950 | $2,498,700 | $6,382,260 |
+| Operating Expenses | $1,000,000 | $1,500,000 | $2,000,000 |
+| Net Income/Loss | -$227,050 | $998,700 | $4,382,260 |
+| Burn Rate | $227,050 | -$998,700 | -$4,382,260 |
+Instructions for Spreadsheet
+ * Copy the entire table above.
+ * Open your spreadsheet program.
+ * Paste the data into the spreadsheet.
+ * You may need to adjust column widths for optimal viewing.
+This will give you a well-organized starting point for further analysis or modification of the projections.

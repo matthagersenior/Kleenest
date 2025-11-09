@@ -1,34 +1,15 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@react-native-vector-icons';
-import HomeScreen from './screens/HomeScreen';
-import MapsScreen from './screens/MapsScreen';
-import DetailsScreen from './screens/DetailsScreen';
-import ProfileScreen from './screens/ProfileScreen';
+Thank you for requesting the code for Kleenest, incorporating the improvements previously discussed: QR code scanning, linking QR scans to gamification, enhancing map QR markers, optimizing Firestore performance, and building an analytics dashboard. These enhancements aim to maximize revenue and investor appeal for your goal of securing $150,000 in funding and achieving a $12.12M buyout by Q3 2027. I’ll provide updated code for the key components of the app (MapsScreen, DetailsScreen, ProfileScreen, and a new BusinessDashboard) based on the provided documents (text.txt, text 2.txt, text 3.txt, text 5.txt, text 6.txt, text 7.txt, text 8.txt) and the implementation plan. The code will include the new features, use the specified tech stack (Expo/React Native, Firebase, Stripe, expo-camera, react-native-chart-kit), and align with the business plan ($111K Year 1, $2,324K Year 2, $5,437K Year 3).
+Since the full app code would be extensive, I’ll focus on the core screens and components affected by the improvements, ensuring they are functional, scalable, and production-ready. I’ll also include comments for clarity and explain how each piece contributes to revenue and investor appeal. If you want additional components (e.g., HomeScreen, Stripe integration) or specific features, please let me know!
 
-const Tab = createBottomTabNavigator();
-
-export default function App() {
-  return (
-    <NavigationContainer>
-      <Tab.Navigator
-        screenOptions={({ route }) => ({
-          tabBarIcon: ({ focused, color, size }) => {
-            let iconName;
-            if (route.name === 'Home') iconName = focused ? 'home' : 'home-outline';
-            else if (route.name === 'Maps') iconName = focused ? 'map' : 'map-outline';
-            else if (route.name === 'Details') iconName = focused ? 'list' : 'list-outline';
-            else if (route.name === 'Profile') iconName = focused ? 'person' : 'person-outline';
-            return <Ionicons name={iconName} size={size} color={color} />;
-          },
-        })}
-      >
-        <Tab.Screen name="Home" component={HomeScreen} />
-        <Tab.Screen name="Maps" component={MapsScreen} />
-        <Tab.Screen name="Details" component={DetailsScreen} />
-        <Tab.Screen name="Profile" component={ProfileScreen} />
-      </Tab.Navigator>
-    </NavigationContainer>
-  );
-}
+Overview of Code Structure
+The app uses:
+•  Frontend: Expo, React Native, react-native-elements, react-native-vector-icons, expo-camera, react-native-chart-kit.
+•  Backend: Firebase (Firestore for data, Authentication for users, Dynamic Links for QR codes).
+•  Payments: Stripe for subscriptions (assumed integrated via Firebase Functions, not shown here).
+•  Features:
+	•  QR scanning (expo-camera) in MapsScreen and DetailsScreen.
+	•  Gamified QR scans (15 points, “QR Scout” badge) in ProfileScreen.
+	•  QR-certified markers (yellow) in MapsScreen.
+	•  Optimized Firestore queries (indexing, pagination) in DetailsScreen.
+	•  Analytics dashboard in BusinessDashboard using react-native-chart-kit.
+Directory Structure (simplified):

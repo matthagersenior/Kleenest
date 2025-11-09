@@ -1,0 +1,8 @@
+{
+  "id": String, // Firestore doc ID
+  "userId": String,
+  "businessId": String,
+  "timestamp": Timestamp,
+  "location": GeoPoint,
+  "shareUrl": String // Dynamic link for shared post (e.g., "kleen.est/share/scan001")
+}

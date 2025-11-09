@@ -1,115 +1,297 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, Image, Button } from 'react-native';
-import Carousel from 'react-native-snap-carousel';
-import { db } from '../firebaseConfig';
-import { useNavigation } from '@react-navigation/native';
+import { db } from '../firebase';
+import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
+import { useNavigate } from 'react-router-dom';
 
-const HomeScreen = () => {
+const HomePage = ({ userId }) => {
+  const [user, setUser] = useState(null);
   const [ads, setAds] = useState([]);
-  const [recentActivity, setRecentActivity] = useState([]);
-  const [nearbyServices, setNearbyServices] = useState([]);
-  const [userStatus, setUserStatus] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const navigation = useNavigation();
+  const [topBusiness, setTopBusiness] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const adsSnap = await db.collection('businesses')
-          .where('isPremium', '==', true)
-          .limit(3)
-          .get();
-        setAds(adsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    const fetchUser = async () => {
+      const userDoc = await getDoc(doc(db, 'users', userId));
+      setUser(userDoc.data());
+    };
 
-        const activitySnap = await db.collectionGroup('qrScans')
-          .orderBy('timestamp', 'desc')
-          .limit(5)
-          .get();
-        setRecentActivity(activitySnap.docs.map(doc => doc.data()));
+    const fetchAds = async () => {
+      const adsSnapshot = await getDocs(collection(db, 'ads'));
+      const adsData = adsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setAds(adsData);
+    };
 
-        const geoFirestore = new (require('geofirestore').GeoFirestore)(db.collection('businesses'));
-        const center = new firebase.firestore.GeoPoint(38.6270, -90.1994);
-        const radius = 5;
-        const nearbySnap = await geoFirestore.near({ center, radius }).get();
-        setNearbyServices(nearbySnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-
-        const userDoc = await db.collection('users').doc(firebase.auth().currentUser?.uid).get();
-        setUserStatus(userDoc.data());
-      } catch (error) {
-        console.error('Error fetching home data:', error);
-      } finally {
-        setLoading(false);
+    const fetchTopBusiness = async () => {
+      const businessesSnapshot = await getDocs(collection(db, 'businesses'));
+      const businesses = businessesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const awardedBusinesses = businesses.filter(b => b.awardStatus === 'Gold' || b.awardStatus === 'Silver');
+      if (awardedBusinesses.length > 0) {
+        setTopBusiness(awardedBusinesses[0]); // Pick the first Gold/Silver business
       }
     };
-    fetchData();
-  }, []);
 
-  const renderCarouselItem = ({ item }) => (
-    <View style={styles.adContainer}>
-      <Image source={{ uri: item.adBanner }} style={styles.adImage} />
-      <Text style={styles.businessName}>{item.name}</Text>
-    </View>
-  );
+    fetchUser();
+    fetchAds();
+    fetchTopBusiness();
+  }, [userId]);
 
-  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
+  if (!user) return <p>Loading...</p>;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome to Kleenest</Text>
+    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100vh' }}>
+      <header style={{
+        backgroundColor: '#E8F4F8',
+        padding: '10px',
+        textAlign: 'center'
+      }}>
+        <h1 style={{
+          fontFamily: 'Montserrat, sans-serif',
+          fontWeight: 'bold',
+          fontSize: '24pt',
+          color: 'black',
+          margin: 0
+        }}>
+          Welcome to Kleenest
+        </h1>
+      </header>
+      <div style={{ padding: '10px' }}>
+        {/* Targeted Ads Section */}
+        <div style={{ marginBottom: '20px' }}>
+          <h3 style={{
+            fontFamily: 'Montserrat, sans-serif',
+            fontWeight: 'bold',
+            fontSize: '18pt',
+            color: 'black'
+          }}>
+            Featured Businesses
+          </h3>
+          <div style={{
+            display: 'flex',
+            overflowX: 'auto',
+            gap: '10px'
+          }}>
+            {ads.map(ad => (
+              <div
+                key={ad.id}
+                style={{
+                  backgroundColor: 'white',
+                  border: '1px solid #CCC',
+                  borderRadius: '5px',
+                  width: '150px',
+                  height: '100px',
+                  padding: '10px',
+                  flexShrink: 0
+                }}
+              >
+                <p style={{
+                  fontFamily: 'Montserrat, sans-serif',
+                  fontSize: '14pt',
+                  color: 'black',
+                  margin: 0
+                }}>
+                  {ad.businessName}
+                </p>
+                <p style={{
+                  fontFamily: 'Montserrat, sans-serif',
+                  fontSize: '12pt',
+                  color: ad.rating >= 4.5 ? 'green' : ad.rating >= 3 ? 'orange' : 'red',
+                  margin: '5px 0'
+                }}>
+                  {ad.rating} stars
+                </p>
+                <button
+                  onClick={() => navigate(`/restroom/${ad.businessId}`)}
+                  style={{
+                    backgroundColor: '#007BFF',
+                    color: 'white',
+                    padding: '5px 10px',
+                    border: 'none',
+                    borderRadius: '5px',
+                    fontFamily: 'Montserrat, sans-serif',
+                    fontSize: '12pt',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Visit
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
 
-      <Text style={styles.sectionTitle}>Sponsored</Text>
-      <Carousel
-        data={ads}
-        renderItem={renderCarouselItem}
-        sliderWidth={350}
-        itemWidth={250}
-        autoplay
-        loop
-      />
+        {/* Awards Spotlight Section */}
+        <div style={{ marginBottom: '20px' }}>
+          <h3 style={{
+            fontFamily: 'Montserrat, sans-serif',
+            fontWeight: 'bold',
+            fontSize: '18pt',
+            color: 'black'
+          }}>
+            Awards Spotlight
+          </h3>
+          <div style={{ display: 'flex', gap: '20px' }}>
+            {/* User Awards */}
+            <div style={{ flex: 1, padding: '10px', border: '1px solid #CCC', borderRadius: '5px' }}>
+              <p style={{
+                fontFamily: 'Montserrat, sans-serif',
+                fontSize: '14pt',
+                color: 'black',
+                margin: 0
+              }}>
+                Your Latest Achievement: {user.gamificationUpdates?.[0]?.update || 'No awards yet'} 🏅
+              </p>
+              <button
+                onClick={() => navigate('/profile')}
+                style={{
+                  backgroundColor: '#007BFF',
+                  color: 'white',
+                  padding: '5px 10px',
+                  border: 'none',
+                  borderRadius: '5px',
+                  fontFamily: 'Montserrat, sans-serif',
+                  fontSize: '12pt',
+                  cursor: 'pointer',
+                  marginTop: '10px'
+                }}
+              >
+                View All Rewards
+              </button>
+            </div>
+            {/* Business Awards */}
+            <div style={{ flex: 1, padding: '10px', border: '1px solid #CCC', borderRadius: '5px' }}>
+              {topBusiness ? (
+                <>
+                  <p style={{
+                    fontFamily: 'Montserrat, sans-serif',
+                    fontSize: '14pt',
+                    color: 'black',
+                    margin: 0
+                  }}>
+                    Top Performer: {topBusiness.name} – {topBusiness.awardStatus} Certified Clean {topBusiness.awardStatus === 'Gold' ? '🥇' : '🥈'}
+                  </p>
+                  <button
+                    onClick={() => navigate('/awards')}
+                    style={{
+                      backgroundColor: '#007BFF',
+                      color: 'white',
+                      padding: '5px 10px',
+                      border: 'none',
+                      borderRadius: '5px',
+                      fontFamily: 'Montserrat, sans-serif',
+                      fontSize: '12pt',
+                      cursor: 'pointer',
+                      marginTop: '10px'
+                    }}
+                  >
+                    See All Winners
+                  </button>
+                </>
+              ) : (
+                <p style={{
+                  fontFamily: 'Montserrat, sans-serif',
+                  fontSize: '14pt',
+                  color: '#666'
+                }}>
+                  No award winners yet.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
 
-      <Text style={styles.sectionTitle}>Recent Activity</Text>
-      <FlatList
-        data={recentActivity}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <Text style={styles.activity}>Scanned at {item.businessId} on {item.timestamp.toDate().toLocaleDateString()}</Text>
-        )}
-      />
+        {/* Recent Activity Section */}
+        <div style={{ marginBottom: '20px' }}>
+          <h3 style={{
+            fontFamily: 'Montserrat, sans-serif',
+            fontWeight: 'bold',
+            fontSize: '18pt',
+            color: 'black'
+          }}>
+            Recent Activity
+          </h3>
+          {user.recentActivity?.length ? (
+            user.recentActivity.map((activity, index) => (
+              <div key={index} style={{ marginBottom: '10px' }}>
+                <p style={{
+                  fontFamily: 'Montserrat, sans-serif',
+                  fontSize: '14pt',
+                  color: 'black',
+                  margin: 0
+                }}>
+                  {activity.action}
+                </p>
+                <p style={{
+                  fontFamily: 'Montserrat, sans-serif',
+                  fontSize: '12pt',
+                  color: '#666',
+                  margin: 0
+                }}>
+                  {activity.timestamp}
+                </p>
+              </div>
+            ))
+          ) : (
+            <p style={{
+              fontFamily: 'Montserrat, sans-serif',
+              fontSize: '14pt',
+              color: '#666'
+            }}>
+              No recent activity.
+            </p>
+          )}
+        </div>
 
-      <Text style={styles.sectionTitle}>Services Near You</Text>
-      <FlatList
-        data={nearbyServices}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <Button
-            title={item.name}
-            onPress={() => navigation.navigate('Details', { id: item.id })}
-            color="#007bff"
-          />
-        )}
-      />
-
-      {userStatus && (
-        <View style={styles.status}>
-          <Text style={styles.statusText}>Points: {userStatus.points}</Text>
-          <Text style={styles.statusText}>Badges: {userStatus.badges?.join(', ')}</Text>
-        </View>
-      )}
-    </View>
+        {/* Favorites Section */}
+        <div style={{ marginBottom: '20px' }}>
+          <h3 style={{
+            fontFamily: 'Montserrat, sans-serif',
+            fontWeight: 'bold',
+            fontSize: '18pt',
+            color: 'black'
+          }}>
+            Your Favorites
+          </h3>
+          {user.favorites?.length ? (
+            user.favorites.map((businessId, index) => (
+              <div key={index} style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p style={{
+                  fontFamily: 'Montserrat, sans-serif',
+                  fontSize: '14pt',
+                  color: 'black',
+                  margin: 0
+                }}>
+                  Joe's Cafe – 4.8 stars {/* Replace with actual business fetch */}
+                </p>
+                <button
+                  onClick={() => navigate('/map')}
+                  style={{
+                    backgroundColor: '#007BFF',
+                    color: 'white',
+                    padding: '5px 10px',
+                    border: 'none',
+                    borderRadius: '5px',
+                    fontFamily: 'Montserrat, sans-serif',
+                    fontSize: '12pt',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Go to Map
+                </button>
+              </div>
+            ))
+          ) : (
+            <p style={{
+              fontFamily: 'Montserrat, sans-serif',
+              fontSize: '14pt',
+              color: '#666'
+            }}>
+              No favorites yet.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
-  loading: { flex: 1, justifyContent: 'center' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', marginVertical: 10 },
-  adContainer: { padding: 12, backgroundColor: '#e8f4f8', borderRadius: 8 },
-  adImage: { width: 200, height: 100, borderRadius: 8 },
-  businessName: { fontWeight: '600', fontSize: 16 },
-  activity: { fontSize: 14, marginBottom: 8 },
-  status: { marginTop: 20 },
-  statusText: { fontSize: 16, marginBottom: 8 },
-});
-
-export default HomeScreen;
+export default HomePage;

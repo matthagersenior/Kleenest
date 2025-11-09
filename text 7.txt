@@ -1,1 +1,3 @@
-npm install @react-navigation/native @react-navigation/bottom-tabs react-native-vector-icons react-native-maps react-native-elements firebase @react-native-async-storage/async-storage
+	•  Run npm install and configure Firebase (firebaseConfig.js).
+2.  Firestore Indexes:
+	•  Create indexes for optimized queries (e.g., comments by timestamp):
