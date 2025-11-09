@@ -1,115 +1,123 @@
-Since I can’t generate actual screenshots, here’s a **text-based visualization** of your app’s current UI based on the code, with annotations for key features:
-
----
-
-### **1. MapsScreen (Main View)**  
-```
-----------------------------------------------
-| 🔍 Rating Filters: [All] [3+ Stars] [4+ Stars] |
-----------------------------------------------
-|           🗺️ Interactive Map                |
-|                                            |
-|   🚻 Marker (Regular)                      |
-|   ⭐ Marker (Sponsored)                    |
-|   🟢 Marker (High-Rated: 4+ Stars)         |
-|                                            |
-----------------------------------------------
-```
-
-**Key Elements**:  
-- **Top Bar**: Rating filters as buttons (`All`, `3+ Stars`, `4+ Stars`).  
-- **Map**:  
-  - 🚻: Regular restroom marker.  
-  - ⭐: Gold marker for sponsored businesses.  
-  - 🟢: Green marker for highly rated (4+ stars).  
-  - Tap markers to open details modal.  
-
----
-
-### **2. Business Details Modal**  
-```
-----------------------------------------------
-| Starbucks (Sponsored)                     |
-| ⭐⭐⭐⭐ 4.5/5                               |
-----------------------------------------------
-| 📸 Photos:                                |
-| [🖼️][🖼️][🖼️] (Thumbnails)                 |
-----------------------------------------------
-| Recent Reviews:                           |
-| ✔️ John (Scout Badge): "Very clean!"       |
-| ✔️ Sarah (Premium): "Loved the amenities!" |
-----------------------------------------------
-| [📸 Upload Photo] (Premium-only button)    |
-| [Close]                                   |
-----------------------------------------------
-```
-
-**Key Elements**:  
-- **Header**: Business name, rating, sponsored tag.  
-- **Photos Grid**: Thumbnails of uploaded images.  
-- **Reviews**: Verified badges (✅ = user verification, 🛡️ = premium).  
-- **Actions**: Photo upload button (premium users), close modal.  
-
----
-
-### **3. Profile Screen**  
-```
-----------------------------------------------
-| 👤 Your Profile                           |
-| Name: [John Doe]                          |
-| Email: [john@example.com]                 |
-----------------------------------------------
-| 🏆 Stats:                                 |
-| ⭐ Points: 250                            |
-| 🛡️ Badges: Scout, Photo Contributor       |
-----------------------------------------------
-| [Edit Profile]                            |
-----------------------------------------------
-```
-
-**Key Elements**:  
-- **Profile Info**: Editable name/email.  
-- **Gamification**: Points and badges displayed prominently.  
-- **Premium Indicator**: Shield icon if user is premium.  
-
----
-
-### **4. Premium User Features**  
-- **Map**: Gold "PREMIUM" badge on markers.  
-- **Details Modal**:  
-  - Priority placement in comments.  
-  - Exclusive photo upload button.  
-- **Profile**: Special badges (e.g., "Premium Scout").  
-
----
-
-### **Visual Style**  
-- **Colors**:  
-  - Primary: Blue (`#007bff`) for buttons and highlights.  
-  - Secondary: Gold (`#ffd700`) for premium elements.  
-  - Background: Light gray (`#f5f5f5`).  
-- **Typography**: Bold titles, clean sans-serif fonts.  
-- **Icons**: React Native Vector Icons (e.g., ⭐, 🚻).  
-
----
-
-### **User Flow**  
-1. **Open App** → See map with real-time restroom markers.  
-2. **Filter** → Tap "4+ Stars" to show high-rated restrooms.  
-3. **Tap Marker** → Open modal with photos and reviews.  
-4. **Upload Photo** (if premium) → Add new image to business.  
-5. **Profile** → Check points/badges earned from contributions.  
-
----
-
-### **Comparison to Previous Version**  
-| Old Version | New Version |  
-|-------------|-------------|  
-| Basic map with text markers | Color-coded, interactive markers |  
-| No photo support | Photo grid + uploads |  
-| No filters | Rating-based filtering |  
-| Flat profile UI | Gamified profile with badges |  
-
----
-
-Let me know if you’d like to refine any component’s design or interaction! 🎨
+Okay, I can format the St. Louis and Chicago projections for easy saving. I'll present them in a structured table format that you can copy and paste into a spreadsheet or document.
+I. St. Louis Projections
+A. Conservative
+| Metric | Value |
+|---|---|
+| Population | 300,000 (City) |
+| Target Segment - Urban Commuters | 35% |
+| Target Segment - Travelers | 8% |
+| Target Segment - Parents | 25% |
+| App Adoption - Urban Commuters | 20% |
+| App Adoption - Travelers | 25% |
+| App Adoption - Parents | 35% |
+| Freemium Users - Commuters | 21,000 |
+| Freemium Users - Travelers | 6,000 |
+| Freemium Users - Parents | 26,250 |
+| Total Freemium Users | 53,250 |
+| Premium Conversion - Commuters | 3% |
+| Premium Conversion - Travelers | 8% |
+| Premium Conversion - Parents | 12% |
+| Premium Users - Commuters | 630 |
+| Premium Users - Travelers | 480 |
+| Premium Users - Parents | 3,150 |
+| Total Premium Users | 4,260 |
+| Relevant Businesses | 2,500 |
+| Business Subscription Rate | 15% |
+| Business Subscribers | 375 |
+| Ad ARPU (Monthly) | $0.10 |
+| User Subscription Revenue | $152,491 |
+| Business Subscription Revenue | $90,000 |
+| Ad Revenue | $63,900 |
+| Total Revenue | $306,481 |
+B. Aggressive
+| Metric | Value |
+|---|---|
+| Population | 300,000 (City) |
+| Target Segment - Urban Commuters | 40% |
+| Target Segment - Travelers | 12% |
+| Target Segment - Parents | 30% |
+| App Adoption - Urban Commuters | 35% |
+| App Adoption - Travelers | 45% |
+| App Adoption - Parents | 50% |
+| Freemium Users - Commuters | 42,000 |
+| Freemium Users - Travelers | 16,200 |
+| Freemium Users - Parents | 45,000 |
+| Total Freemium Users | 103,200 |
+| Premium Conversion - Commuters | 8% |
+| Premium Conversion - Travelers | 15% |
+| Premium Conversion - Parents | 20% |
+| Premium Users - Commuters | 3,360 |
+| Premium Users - Travelers | 2,430 |
+| Premium Users - Parents | 9,000 |
+| Total Premium Users | 14,790 |
+| Relevant Businesses | 3,000 |
+| Business Subscription Rate | 30% |
+| Business Subscribers | 900 |
+| Ad ARPU (Monthly) | $0.20 |
+| User Subscription Revenue | $529,963 |
+| Business Subscription Revenue | $216,000 |
+| Ad Revenue | $247,680 |
+| Total Revenue | $993,643 |
+II. Chicago Projections
+A. Conservative
+| Metric | Value |
+|---|---|
+| Population | 2,700,000 (City) |
+| Target Segment - Urban Commuters | 55% |
+| Target Segment - Travelers | 15% |
+| Target Segment - Parents | 20% |
+| App Adoption - Urban Commuters | 25% |
+| App Adoption - Travelers | 30% |
+| App Adoption - Parents | 35% |
+| Freemium Users - Commuters | 371,250 |
+| Freemium Users - Travelers | 121,500 |
+| Freemium Users - Parents | 189,000 |
+| Total Freemium Users | 681,750 |
+| Premium Conversion - Commuters | 5% |
+| Premium Conversion - Travelers | 10% |
+| Premium Conversion - Parents | 15% |
+| Premium Users - Commuters | 18,563 |
+| Premium Users - Travelers | 12,150 |
+| Premium Users - Parents | 28,350 |
+| Total Premium Users | 59,063 |
+| Relevant Businesses | 25,000 |
+| Business Subscription Rate | 20% |
+| Business Subscribers | 5,000 |
+| Ad ARPU (Monthly) | $0.15 |
+| User Subscription Revenue | $2,118,469 |
+| Business Subscription Revenue | $1,200,000 |
+| Ad Revenue | $1,227,150 |
+| Total Revenue | $4,545,669 |
+B. Aggressive
+| Metric | Value |
+|---|---|
+| Population | 2,700,000 (City) |
+| Target Segment - Urban Commuters | 60% |
+| Target Segment - Travelers | 25% |
+| Target Segment - Parents | 30% |
+| App Adoption - Urban Commuters | 40% |
+| App Adoption - Travelers | 55% |
+| App Adoption - Parents | 50% |
+| Freemium Users - Commuters | 648,000 |
+| Freemium Users - Travelers | 371,250 |
+| Freemium Users - Parents | 405,000 |
+| Total Freemium Users | 1,424,250 |
+| Premium Conversion - Commuters | 10% |
+| Premium Conversion - Travelers | 18% |
+| Premium Conversion - Parents | 22% |
+| Premium Users - Commuters | 64,800 |
+| Premium Users - Travelers | 66,825 |
+| Premium Users - Parents | 89,100 |
+| Total Premium Users | 220,725 |
+| Relevant Businesses | 30,000 |
+| Business Subscription Rate | 35% |
+| Business Subscribers | 10,500 |
+| Ad ARPU (Monthly) | $0.25 |
+| User Subscription Revenue | $7,927,821 |
+| Business Subscription Revenue | $2,520,000 |
+| Ad Revenue | $4,272,750 |
+| Total Revenue | $14,710,571 |
+How to Save:
+ * Copy the table you want.
+ * Paste it into your preferred program (spreadsheet, document, etc.).
+ * Adjust formatting as needed.

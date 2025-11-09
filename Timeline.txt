@@ -1,0 +1,20 @@
+Based on the updated business plan and the current progress of Kleenest as of April 21, 2025, here’s the revised timeline focusing specifically on the initial launch in Quarter 3 (Q3) 2026. This reflects the St. Louis beta launch and aligns with the development milestones we’ve discussed, including the integration of QR scanning, gamification, analytics, and geo-fencing with overlays.
+Timeline to Initial Launch (Q3 2026)
+•  Q4 2025 (April 21, 2025 - June 30, 2025):
+	•  Finalize geo-fencing implementation and map overlays ($3,000).
+	•  Seed Firestore with mock data (100 businesses, 1,000 users, 10 geo-fences).
+	•  Launch $150,000 crowdfunding campaign (Kickstarter/Indiegogo) with geo-fence visuals.
+•  Q1 2026 (July 1, 2025 - September 30, 2025):
+	•  Test QR scanning and analytics dashboard with 100 businesses ($6,000).
+	•  Pitch to VCs (e.g., Capital Innovators) and apply for grants (SBA, NSF SBIR).
+	•  Refine UI/UX based on beta feedback.
+•  Q2 2026 (October 1, 2025 - December 31, 2025):
+	•  Deploy geo-fence notifications and optimize Firestore queries ($5,500).
+	•  Conduct final testing with 100 St. Louis businesses and 1,000 users.
+	•  Prepare marketing materials and onboard initial business partners.
+•  Q3 2026 (January 1, 2026 - March 31, 2026):
+	•  Initial Launch: Roll out St. Louis beta with 100 businesses and target 18K users.
+	•  Monitor geo-fence performance and user engagement metrics.
+	•  Adjust pricing and features based on early adoption data.
+￼
+This timeline ensures a solid foundation for the Q3 2026 launch, leveraging the prototype’s current state. Let me know if you’d like to adjust dates or add specific tasks!

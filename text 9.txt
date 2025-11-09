@@ -1,6 +1,75 @@
-const commentsSnap = await db.collection('restrooms')
-  .doc(id)
-  .collection('comments')
-  .orderBy('timestamp', 'desc')
-  .limit(20)
-  .get();
+Here’s a **revised three-year financial projection** based on conservative assumptions, phased scaling, and realistic market adoption:
+
+---
+
+### **Three-Year Financial Projection**  
+*(Adjusted for Feasibility)*  
+
+| **Metric**                | **Year 1**       | **Year 2**       | **Year 3**       |  
+|---------------------------|------------------|------------------|------------------|  
+| **Total Users**           | 25,000           | 60,000           | 150,000          |  
+| **Active Businesses**     | 700              | 1,800            | 4,500            |  
+| **Revenue Streams**       |                  |                  |                  |  
+| - **User Subscriptions**  | $36,000          | $129,600         | $324,000         |  
+| - **Business Subs**       | $75,600          | $388,800         | $1,458,000       |  
+| - **QR Kits**             | $7,500           | $22,500          | $67,500          |  
+| - **Ads/Sponsorships**    | $5,000           | $30,000          | $150,000         |  
+| **Total Revenue**         | **$124,100**     | **$570,900**     | **$1,999,500**   |  
+
+| **Costs**                 |                  |                  |                  |  
+| - Development & Server    | $60,000          | $90,000          | $150,000         |  
+| - Marketing               | $40,000          | $120,000         | $300,000         |  
+| - Salaries/Operations     | $45,000          | $150,000         | $300,000         |  
+| **Total Costs**           | **$145,000**     | **$360,000**     | **$750,000**     |  
+
+| **Net Profit (Loss)**     | **($20,900)**    | **$210,900**     | **$1,249,500**   |  
+
+---
+
+### **Key Assumptions**  
+1. **User Growth**:  
+   - Year 1: Launch in 2–3 cities (organic + paid ads).  
+   - Year 2: Expand to 10 cities (aggressive partnerships).  
+   - Year 3: Nationwide scaling.  
+
+2. **Revenue Streams**:  
+   - **User Subscriptions**: 5% conversion of MAU to $2.99/month premium tier.  
+   - **Business Subscriptions**: 15% adoption of $35/month tier (analytics + ads).  
+   - **QR Kits**: 30% of businesses purchase kits annually ($15/kit).  
+   - **Ads**: $0.50–$1.00 CPM (scales with users).  
+
+3. **Costs**:  
+   - **Development**: Firebase + Expo (Year 1), hybrid backend (Year 2–3).  
+   - **Marketing**: $2–$3 CAC for users, $50 CAC for businesses.  
+
+---
+
+### **Growth Drivers**  
+1. **Year 1**: Validate product-market fit in pilot cities.  
+2. **Year 2**: Introduce premium features (turn-by-turn navigation, luxury filters).  
+3. **Year 3**: Monetize data partnerships (e.g., public health agencies).  
+
+---
+
+### **Risks & Mitigation**  
+| **Risk**                  | **Mitigation**                                  |  
+|---------------------------|------------------------------------------------|  
+| Low user retention         | Gamification (badges, leaderboards).           |  
+| Slow business adoption     | Free QR kits + guaranteed "Top 10" placement.  |  
+| Rising server costs        | Optimize Firestore queries + cache data.       |  
+
+---
+
+### **Why This Works**  
+- **Year 1** focuses on **validation** (net loss expected).  
+- **Year 2** achieves profitability via **recurring subscriptions**.  
+- **Year 3** scales with **network effects** (more users → more businesses → more revenue).  
+
+---
+
+### **Next Steps**  
+1. **Beta Test**: Launch in 1–2 cities with 5,000 users to refine the model.  
+2. **Secure $200k Seed Funding**: Cover Year 1 net loss and marketing.  
+3. **Hire Sales Team**: Dedicated to onboarding businesses.  
+
+Need a detailed breakdown of assumptions or help pitching to investors? Let’s refine further! 📈

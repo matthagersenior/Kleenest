@@ -1,0 +1,53 @@
+// In DetailsScreen.js, add state
+const [editingComment, setEditingComment] = useState(null);
+const [photo, setPhoto] = useState(null);
+
+// Add photo upload (requires expo-image-picker)
+import * as ImagePicker from 'expo-image-picker';
+const handlePhotoUpload = async () => {
+  const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (status === 'granted') {
+    const result = await ImagePicker.launchImageLibraryAsync();
+    if (!result.canceled) {
+      setPhoto(result.uri);
+      // Upload to Firebase Storage (implement separately)
+    }
+  }
+};
+
+// Add edit comment
+const handleEditComment = async (commentId, newText) => {
+  if (firebase.auth().currentUser?.isPremium) {
+    await db.collection('restrooms').doc(id).collection('comments').doc(commentId).update({
+      text: newText,
+      timestamp: new Date(),
+    });
+    setEditingComment(null);
+  }
+};
+
+// Update FlatList renderItem
+renderItem={({ item }) => (
+  <View style={styles.comment}>
+    {editingComment === item.id ? (
+      <TextInput
+        value={item.text}
+        onChangeText={text => handleEditComment(item.id, text)}
+        style={styles.input}
+      />
+    ) : (
+      <>
+        <Text style={styles.commentText}>{item.text}</Text>
+        {firebase.auth().currentUser?.isPremium && (
+          <Button title="Edit" onPress={() => setEditingComment(item.id)} />
+        )}
+      </>
+    )}
+    {/* ... rest of renderItem ... */}
+  </View>
+)
+
+// Add photo upload button for premium users
+{firebase.auth().currentUser?.isPremium && (
+  <Button title="Upload Photo" onPress={handlePhotoUpload} color="#007bff" />
+)}

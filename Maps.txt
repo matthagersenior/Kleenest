@@ -1,48 +1,48 @@
-// src/screens/MapsScreen.js
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ActivityIndicator, Button } from 'react-native';
-import MapView, { Marker, Callout } from 'react-native-maps';
+import MapView, { Marker, Callout, Polygon } from 'react-native-maps';
 import { BarCodeScanner } from 'expo-camera';
 import { Badge } from 'react-native-elements';
 import { db } from '../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
+import { GeoFirestore } from 'geofirestore';
 
 const MapsScreen = () => {
   const [businesses, setBusinesses] = useState([]);
+  const [geoFences, setGeoFences] = useState([]);
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [filter, setFilter] = useState('All');
   const navigation = useNavigation();
 
   useEffect(() => {
-    const fetchBusinesses = async () => {
+    const fetchData = async () => {
       try {
-        const querySnapshot = await db
-          .collection('businesses')
-          .where('lat', '>=', 38.5)
-          .where('lat', '<=', 38.7)
-          .get();
-        const businessData = await Promise.all(
-          querySnapshot.docs.map(async doc => {
-            const ratingsSnap = await db
-              .collection('businesses')
-              .doc(doc.id)
-              .collection('ratings')
-              .get();
-            const avgRating = ratingsSnap.docs.length
-              ? ratingsSnap.docs.reduce((sum, r) => sum + r.data().score, 0) / ratingsSnap.docs.length
-              : 0;
-            return { id: doc.id, ...doc.data(), rating: avgRating };
-          })
-        );
+        const geoFirestore = new GeoFirestore(db.collection('businesses'));
+        const center = new firebase.firestore.GeoPoint(38.6270, -90.1994);
+        const radius = 5;
+        const businessSnapshot = await geoFirestore.near({ center, radius }).get();
+        const businessData = businessSnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
         setBusinesses(businessData);
+
+        const geoFencesSnap = await db.collection('geoFences').get();
+        const geoFencesData = geoFencesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setGeoFences(geoFencesData);
       } catch (error) {
-        console.error('Error fetching businesses:', error);
+        console.error('Error fetching data:', error);
       } finally {
         setLoading(false);
       }
     };
-    fetchBusinesses();
+    fetchData();
+
+    const unsubscribeGeo = db.collection('geoFences').onSnapshot(snapshot => {
+      setGeoFences(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    });
+    return () => unsubscribeGeo();
   }, []);
 
   const handleBarCodeScanned = ({ data }) => {
@@ -57,6 +57,21 @@ const MapsScreen = () => {
     if (filter === '4+ Stars') return business.rating >= 4;
     return true;
   });
+
+  const getGeoFenceCoordinates = (lat, lng, radiusKm) => {
+    const coordinates = [];
+    const R = 6371;
+    const numPoints = 36;
+    for (let i = 0; i < numPoints; i++) {
+      const angle = (i * 2 * Math.PI) / numPoints;
+      const dx = radiusKm * Math.cos(angle);
+      const dy = radiusKm * Math.sin(angle);
+      const newLat = lat + (dy / R) * (180 / Math.PI);
+      const newLng = lng + (dx / R) * (180 / Math.PI) / Math.cos(lat * Math.PI / 180);
+      coordinates.push({ latitude: newLat, longitude: newLng });
+    }
+    return coordinates;
+  };
 
   if (loading) return <ActivityIndicator style={styles.loading} />;
 
@@ -98,9 +113,7 @@ const MapsScreen = () => {
                   business.rating >= 4 ? 'green' : 'red'
                 }
               >
-                <Callout
-                  onPress={() => navigation.navigate('Details', { id: business.id })}
-                >
+                <Callout onPress={() => navigation.navigate('Details', { id: business.id })}>
                   <View style={styles.callout}>
                     <Text style={styles.calloutTitle}>{business.name}</Text>
                     <Text>⭐ {business.rating || 'No ratings'}</Text>
@@ -110,6 +123,15 @@ const MapsScreen = () => {
                   </View>
                 </Callout>
               </Marker>
+            ))}
+            {geoFences.map(fence => (
+              <Polygon
+                key={fence.id}
+                coordinates={getGeoFenceCoordinates(fence.center.latitude, fence.center.longitude, fence.radius)}
+                fillColor="rgba(0, 123, 255, 0.2)"
+                strokeColor="#007bff"
+                strokeWidth={1}
+              />
             ))}
           </MapView>
           <Button title="Scan QR" onPress={() => setScanning(true)} color="#007bff" />

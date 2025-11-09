@@ -1,0 +1,29 @@
+// In ProfileScreen.js, add to state
+const [preferredStyle, setPreferredStyle] = useState('');
+const [preferredLocations, setPreferredLocations] = useState([]);
+
+// Add to UI
+<TextInput
+  value={preferredStyle}
+  onChangeText={setPreferredStyle}
+  placeholder="Preferred Bathroom Style (e.g., single-stall)"
+  style={styles.input}
+/>
+{userStatus?.isPremium && (
+  <FlatList
+    data={preferredLocations}
+    keyExtractor={item => item.id}
+    renderItem={({ item }) => <Text>{item.name}</Text>}
+  />
+)
+
+// Update handleSave
+await db.collection('users').doc(user.uid).set({
+  name,
+  email: user.email,
+  points: points + 10,
+  badges: newBadges,
+  qrScans,
+  preferredStyle,
+  preferredLocations: userStatus?.isPremium ? preferredLocations : [],
+}, { merge: true });

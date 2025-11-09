@@ -1,0 +1,3 @@
+<Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Kleenest Home' }} />
+<Stack.Screen name="Maps" component={MapsScreen} />
+{/* ... rest unchanged ... */}

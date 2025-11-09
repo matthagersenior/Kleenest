@@ -1,0 +1,26 @@
+const seedData = async () => {
+  for (let i = 0; i < 100; i++) {
+    const businessId = `biz${i}`;
+    await db.collection('businesses').doc(businessId).set({
+      name: `Business ${i}`,
+      lat: 38.5 + Math.random() * 0.2,
+      lng: -90.3 + Math.random() * 0.2,
+      qrCodeUrl: i % 2 ? `kleen.est/biz/${businessId}` : null,
+      qrStickerUrl: i % 2 ? `https://qrcodemonkey.com/sticker/${businessId}` : null, // Mock
+      adBanner: `https://example.com/ad${i}.jpg`,
+      adText: `Visit ${business.name}!`,
+    });
+
+    // Add stalls
+    for (let j = 1; j <= 3; j++) {
+      await db.collection('businesses').doc(businessId).collection('stalls').doc(`stall${j}`).set({
+        id: `stall${j}`,
+        isOpen: Math.random() > 0.5,
+        lastServiced: new Date(),
+        serviceFrequency: 'daily',
+      });
+    }
+  }
+  // Add users, scans, geo-fences as before
+};
+seedData();

@@ -1,0 +1,12 @@
+•  Changes: Added react-native-maps-directions, react-native-ratings, react-native-snap-carousel.
+Step 3: Updated App Layout
+The app layout now reflects all five tabs and new features:
+•  Home: Carousel ads, recent scans, nearby services, user status (points, badges).
+•  Map: Geo-fence overlays, QR scanning, turn-by-turn navigation (premium).
+•  Details: QR scanning, comment ratings, photo uploads, QR sticker display.
+•  Profile: Info updates, gamification, preferred style dropdown, preferred locations (premium).
+•  Business Dashboard: Analytics, stall status, ad editing link.
+•  Ad Editor: New screen for businesses to manage ads.
+The App.js stack navigator ensures seamless transitions, with Home as the entry point.
+Step 4: Mock Firestore Data Updates
+To support stall status and QR stickers:

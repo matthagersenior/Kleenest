@@ -1,0 +1,11 @@
+4. Revised Business Plan Timeline
+To reflect the new features and Q3 2026 launch:
+•  Q4 2025: Implement Home tab, QR stickers, and SEO ($5K). Launch $150K crowdfunding.
+•  Q1 2026: Test Home tab, photo uploads, and review editing with 100 businesses ($6K). Pitch VCs and tourism boards.
+•  Q2 2026: Deploy stall status tracking and Maps integration ($6K). Finalize St. Louis beta prep.
+•  Q3 2026: Launch St. Louis beta with 100 businesses, 18K users, and QR stickers.
+5. Implementation Notes
+•  QR Stickers: Add a qrStickerUrl field to businesses collection and generate unique QR codes via a service like QRCode Monkey. Offer stickers for $100/kit.
+•  SEO and Maps: Use Google Maps Platform APIs to register businesses and optimize for “clean restroom near me.” Submit to Apple Maps Connect.
+•  Partnerships: Draft MOUs with St. Louis tourism boards and parks for beta testing.
+•  Stall Status: Add a stalls subcollection to businesses with fields like isOpen, lastServiced, serviceFrequency.

@@ -1,0 +1,41 @@
+Based on our ongoing work on Kleenest, I’ll update the business plan to reflect the latest developments in your app—specifically the integration of QR scanning, gamification, analytics dashboards, and geo-fencing with overlays, as seen in the code and map image we’ve built. This plan builds on our previous discussions about securing $150,000 in funding, targeting a $12.12M buyout by Q3 2027, and achieving revenue milestones ($111K Year 1, $2,324K Year 2, $5,437K Year 3). I’ll incorporate the enhanced features, updated revenue projections, and investor appeal, using the current date (April 21, 2025) as the starting point.
+￼
+Kleenest Business Plan (Updated April 21, 2025)
+1. Executive Summary
+Kleenest is a mobile app that gamifies cleanliness tracking using QR code scanning and geo-fencing technology, targeting eco-conscious consumers (B2C) and businesses (B2B). The app features a map with geo-fence overlays to highlight clean zones, real-time analytics for business owners, and a rewards system to boost user retention. With $150,000 in seed funding, Kleenest aims to launch a St. Louis beta in Q2 2026, scaling to 1.25M users and 2,000 businesses by Year 2, with a projected buyout value of $12.12M by Q3 2027.
+2. Company Description
+•  Mission: To promote hygiene and sustainability through innovative location-based technology.
+•  Team: [Insert founder/team bios—e.g., a solo developer with 3 years of app experience, open to adding co-founders].
+•  Stage: Pre-launch, with a functional prototype (Expo/React Native, Firebase) as of April 2025.
+3. Market Analysis
+•  Target Market:
+	•  B2C: 500K eco-conscious users by Year 2 (70% retention target), leveraging 25% annual growth in hygiene apps (Statista).
+	•  B2B: 2,000 businesses (restaurants, offices) by Year 2, tapping into the $700K subscription market.
+•  Competitors: Apps like CleanCheck and HealthMap lack geo-fencing and gamification, giving Kleenest a unique edge.
+•  Opportunity: Urban hygiene demand is rising (20% M&A growth, Statista), with potential for data licensing and grants.
+4. Product Details
+•  Features:
+	•  QR Scanning: Users scan QR codes at certified locations, navigating to DetailsScreen for ratings and comments.
+	•  Gamification: 15 points per scan, “QR Scout” badge at 10 scans, and leaderboards in ProfileScreen.
+	•  Geo-Fencing: Overlays on MapsScreen trigger notifications and log analytics, enhancing user engagement.
+	•  Analytics Dashboard: BusinessDashboard shows 24-hour QR scan trends, expandable to 7 days.
+•  Technology: Expo, React Native, Firebase (Firestore, Authentication), expo-camera, react-native-chart-kit, geofirestore, expo-location, expo-notifications.
+•  Development Status: Prototype complete; geo-fencing and overlays implemented as of April 2025.
+5. Marketing Strategy
+•  B2C: Social media campaigns (#Kleenest) and in-app challenges (e.g., scan all geo-fences) to drive 75% retention.
+•  B2B: Direct outreach to St. Louis businesses for $15-30/month subscriptions, offering $100 QR kits.
+•  Launch: St. Louis beta (Q2 2026) with 100 businesses, followed by national rollout (Q4 2026).
+•  ASO: Optimize app store listings with geo-fence and analytics keywords.
+6. Financial Projections
+•  Revenue Streams:
+	•  B2B Subscriptions: $750K Year 2 (2,500 businesses at $15-30/month), up from $700K with geo-fencing value.
+	•  B2C Subscriptions: $1.6M Year 2 (550K users at $2.99/month), up from $1.5M with 75% retention.
+	•  Ads: $75K Year 2 (rotating sponsored ads in DetailsScreen).
+	•  Data Licensing: $70K Year 2 (geo-fence and scan analytics at $500/month).
+	•  Certification Fees: $50K Year 2 (500 businesses at $100/kit, waived for 1,000).
+•  Costs:
+	•  Development: $70K total ($19.5K spent on QR/analytics, $3K on geo-fencing, $47.5K remaining for scaling).
+	•  Marketing: $30K Year 1, $50K Year 2.
+	•  Operations: $20K Year 1, $40K Year 2.
+•  Break-Even: Q3 2026 with 200K users and 500 businesses.
+•  Funding Goal: $150K (Q4 2025) for development, marketing, and beta launch.

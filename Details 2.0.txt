@@ -1,0 +1,189 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Image,
+  ActivityIndicator,
+  Button,
+} from 'react-native';
+import { Badge, ButtonGroup } from 'react-native-elements';
+import { BarCodeScanner } from 'expo-camera';
+import { db } from '../firebaseConfig';
+import { useNavigation } from '@react-navigation/native';
+
+const DetailsScreen = ({ route }) => {
+  const [restroom, setRestroom] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [sponsoredBusiness, setSponsoredBusiness] = useState(null);
+  const [selectedFilter, setSelectedFilter] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [scanning, setScanning] = useState(false);
+  const navigation = useNavigation();
+  const { id } = route.params;
+
+  const filters = ['All', 'Premium Users', 'Most Recent'];
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Fetch restroom
+        const restroomDoc = await db.collection('restrooms').doc(id).get();
+        setRestroom(restroomDoc.data());
+
+        // Fetch sponsored business
+        const sponsoredSnap = await db
+          .collection('businesses')
+          .where('isPremium', '==', true)
+          .limit(1)
+          .get();
+        setSponsoredBusiness(sponsoredSnap.docs[0]?.data());
+
+        // Fetch comments with pagination
+        const commentsSnap = await db
+          .collection('restrooms')
+          .doc(id)
+          .collection('comments')
+          .orderBy(selectedFilter === 2 ? 'timestamp' : 'user.rank', 'desc')
+          .limit(20) // Pagination for scalability
+          .get();
+
+        const commentsData = commentsSnap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+          user: doc.data().user, // Embedded user data
+        }));
+
+        // Filter premium users
+        const filtered = selectedFilter === 1
+          ? commentsData.filter(comment => comment.user?.isPremium)
+          : commentsData;
+
+        setComments(filtered);
+      } catch (error) {
+        console.error('Error fetching details:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [id, selectedFilter]);
+
+  const handleBarCodeScanned = ({ data }) => {
+    setScanning(false);
+    navigation.navigate('Details', { id: data.split('/').pop() });
+  };
+
+  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
+
+  return (
+    <View style={styles.container}>
+      {scanning ? (
+        <BarCodeScanner
+          onBarCodeScanned={handleBarCodeScanned}
+          style={StyleSheet.absoluteFillObject}
+        />
+      ) : (
+        <>
+          {/* Sponsored Ad */}
+          {sponsoredBusiness && (
+            <View style={styles.adContainer}>
+              <Text style={styles.adLabel}>Sponsored</Text>
+              <Image
+                source={{ uri: sponsoredBusiness.adBanner }}
+                style={styles.adImage}
+              />
+              <Text style={styles.businessName}>{sponsoredBusiness.name}</Text>
+            </View>
+          )}
+
+          {/* Restroom Stats */}
+          <View style={styles.stats}>
+            <Text style={styles.statText}>
+              🔄 Used {restroom?.usageCount} times this week
+            </Text>
+            <Text style={styles.statText}>
+              🧼 Cleanliness: {restroom?.cleanlinessScore}/5
+            </Text>
+            {restroom?.qrCodeUrl && (
+              <Text style={styles.statText}>✅ QR-Certified</Text>
+            )}
+          </View>
+
+          {/* QR Scan Button */}
+          <Button
+            title="Scan QR Code"
+            onPress={() => setScanning(true)}
+            color="#007bff"
+          />
+
+          {/* Comment Filters */}
+          <ButtonGroup
+            buttons={filters}
+            selectedIndex={selectedFilter}
+            onPress={setSelectedFilter}
+            containerStyle={styles.filterGroup}
+          />
+
+          {/* Comments List */}
+          <FlatList
+            data={comments}
+            keyExtractor={item => item.id}
+            renderItem={({ item }) => (
+              <View style={styles.comment}>
+                <View style={styles.userHeader}>
+                  <Text style={styles.userName}>{item.user?.name}</Text>
+                  {item.user?.badges?.map(badge => (
+                    <Badge
+                      key={badge}
+                      value={badge}
+                      badgeStyle={styles.badge}
+                    />
+                  ))}
+                  {item.user?.isPremium && (
+                    <Badge value="Premium" status="success" />
+                  )}
+                </View>
+                <Text style={styles.commentText}>{item.text}</Text>
+                <Text style={styles.timestamp}>
+                  {item.timestamp?.toDate().toLocaleDateString()}
+                </Text>
+              </View>
+            )}
+          />
+        </>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  loading: { flex: 1, justifyContent: 'center' },
+  adContainer: {
+    backgroundColor: '#e8f4f8',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  adLabel: { color: '#1a73e8', fontWeight: 'bold', marginBottom: 8 },
+  adImage: { width: '100%', height: 120, borderRadius: 8, marginBottom: 8 },
+  businessName: { fontWeight: '600', fontSize: 16 },
+  stats: { marginBottom: 20 },
+  statText: { fontSize: 16, marginBottom: 8 },
+  filterGroup: { marginBottom: 16 },
+  comment: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#eee' },
+  userHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  userName: { fontWeight: 'bold' },
+  badge: { backgroundColor: '#4CAF50', marginRight: 4 },
+  commentText: { fontSize: 14, color: '#333' },
+  timestamp: { fontSize: 12, color: '#666', marginTop: 8 },
+});
+
+export default DetailsScreen;

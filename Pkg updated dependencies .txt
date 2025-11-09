@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "expo": "^51.0.0",
+    "expo-camera": "~15.0.16",
+    "react-native": "0.74.5",
+    "react-native-elements": "^3.4.3",
+    "react-native-vector-icons": "^10.2.0",
+    "react-native-safe-area-context": "4.10.5",
+    "react-native-chart-kit": "^6.12.0",
+    "firebase": "^10.14.1",
+    "react-native-maps": "1.18.0",
+    "@react-navigation/native": "^6.1.18",
+    "geofirestore": "^7.0.0",
+    "expo-location": "^16.0.0",
+    "expo-task-manager": "^11.0.0",
+    "expo-notifications": "^0.20.0",
+    "react-native-maps-directions": "^1.9.0", // New
+    "react-native-ratings": "^8.1.0", // New
+    "react-native-snap-carousel": "^3.9.1" // New
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios"
+  }
+}

@@ -1,18 +1,22 @@
-// src/screens/DetailsScreen.js
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, Image, ActivityIndicator, Button, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Image,
+  ActivityIndicator,
+  Button,
+} from 'react-native';
 import { Badge, ButtonGroup } from 'react-native-elements';
 import { BarCodeScanner } from 'expo-camera';
-import { db, auth } from '../firebaseConfig';
-import { checkCleanlinessAlerts, resolveAlert } from '../utils/cleanlinessAlerts';
-import * as Location from 'expo-location';
+import { db } from '../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
 
 const DetailsScreen = ({ route }) => {
   const [restroom, setRestroom] = useState(null);
   const [comments, setComments] = useState([]);
   const [sponsoredBusiness, setSponsoredBusiness] = useState(null);
-  const [alerts, setAlerts] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState(0);
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
@@ -24,18 +28,7 @@ const DetailsScreen = ({ route }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const { coords } = await Location.getCurrentPositionAsync({});
-        await checkCleanlinessAlerts(id, coords);
-
-        const alertsSnap = await db
-          .collection('businesses')
-          .doc(id)
-          .collection('cleanlinessAlerts')
-          .where('resolved', '==', false)
-          .get();
-        setAlerts(alertsSnap.docs.map(doc => doc.data()));
-
-        const restroomDoc = await db.collection('businesses').doc(id).get();
+        const restroomDoc = await db.collection('restrooms').doc(id).get();
         setRestroom(restroomDoc.data());
 
         const sponsoredSnap = await db
@@ -46,27 +39,17 @@ const DetailsScreen = ({ route }) => {
         setSponsoredBusiness(sponsoredSnap.docs[0]?.data());
 
         const commentsSnap = await db
-          .collection('businesses')
+          .collection('restrooms')
           .doc(id)
           .collection('comments')
           .orderBy(selectedFilter === 2 ? 'timestamp' : 'user.rank', 'desc')
           .limit(20)
           .get();
-
-        const commentsData = await Promise.all(
-          commentsSnap.docs.map(async doc => {
-            const ratingsSnap = await db
-              .collection('businesses')
-              .doc(id)
-              .collection('comments')
-              .doc(doc.id)
-              .collection('commentRatings')
-              .get();
-            const netVotes = ratingsSnap.docs.reduce((sum, r) => sum + r.data().vote, 0);
-            return { id: doc.id, ...doc.data(), netVotes };
-          })
-        );
-
+        const commentsData = commentsSnap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+          user: doc.data().user,
+        }));
         const filtered = selectedFilter === 1
           ? commentsData.filter(comment => comment.user?.isPremium)
           : commentsData;
@@ -85,61 +68,7 @@ const DetailsScreen = ({ route }) => {
     navigation.navigate('Details', { id: data.split('/').pop() });
   };
 
-  const handleVote = async (commentId, vote) => {
-    if (!auth.currentUser) return;
-    try {
-      const ratingId = `rating${Date.now()}`;
-      await db
-        .collection('businesses')
-        .doc(id)
-        .collection('comments')
-        .doc(commentId)
-        .collection('commentRatings')
-        .doc(ratingId)
-        .set({
-          id: ratingId,
-          userId: auth.currentUser.uid,
-          commentId,
-          vote,
-          timestamp: new Date(),
-        });
-
-      const userDoc = await db.collection('users').doc(auth.currentUser.uid).get();
-      const userData = userDoc.data();
-      await db.collection('users').doc(auth.currentUser.uid).update({
-        points: (userData.points || 0) + 10,
-      });
-
-      const commentsSnap = await db
-        .collection('businesses')
-        .doc(id)
-        .collection('comments')
-        .orderBy(selectedFilter === 2 ? 'timestamp' : 'user.rank', 'desc')
-        .limit(20)
-        .get();
-      const commentsData = await Promise.all(
-        commentsSnap.docs.map(async doc => {
-          const ratingsSnap = await db
-            .collection('businesses')
-            .doc(id)
-            .collection('comments')
-            .doc(doc.id)
-            .collection('commentRatings')
-            .get();
-          const netVotes = ratingsSnap.docs.reduce((sum, r) => sum + r.data().vote, 0);
-          return { id: doc.id, ...doc.data(), netVotes };
-        })
-      );
-      setComments(selectedFilter === 1
-        ? commentsData.filter(comment => comment.user?.isPremium)
-        : commentsData
-      );
-    } catch (error) {
-      console.error('Error voting:', error);
-    }
-  };
-
-  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
+  if (loading) return <ActivityIndicator style={styles.loading} />;
 
   return (
     <View style={styles.container}>
@@ -160,17 +89,12 @@ const DetailsScreen = ({ route }) => {
               <Text style={styles.businessName}>{sponsoredBusiness.name}</Text>
             </View>
           )}
-          {alerts.length > 0 && (
-            <Text style={styles.alert}>
-              Low cleanliness reported! Scan QR to verify.
-            </Text>
-          )}
           <View style={styles.stats}>
             <Text style={styles.statText}>
-              🔄 Used {restroom?.usageCount || 0} times this week
+              🔄 Used {restroom?.usageCount} times this week
             </Text>
             <Text style={styles.statText}>
-              🧼 Cleanliness: {restroom?.cleanlinessScore || 'N/A'}/5
+              🧼 Cleanliness: {restroom?.cleanlinessScore}/5
             </Text>
             {restroom?.qrCodeUrl && (
               <Text style={styles.statText}>✅ QR-Certified</Text>
@@ -209,11 +133,6 @@ const DetailsScreen = ({ route }) => {
                 <Text style={styles.timestamp}>
                   {item.timestamp?.toDate().toLocaleDateString()}
                 </Text>
-                <View style={styles.voteContainer}>
-                  <Text style={styles.voteCount}>Votes: {item.netVotes || 0}</Text>
-                  <Button title="Upvote" onPress={() => handleVote(item.id, 1)} color="#007bff" />
-                  <Button title="Downvote" onPress={() => handleVote(item.id, -1)} color="#ccc" />
-                </View>
               </View>
             )}
           />
@@ -237,7 +156,6 @@ const styles = StyleSheet.create({
   businessName: { fontWeight: '600', fontSize: 16 },
   stats: { marginBottom: 20 },
   statText: { fontSize: 16, marginBottom: 8 },
-  alert: { color: 'red', marginBottom: 10 },
   filterGroup: { marginBottom: 16 },
   comment: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#eee' },
   userHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
@@ -245,8 +163,6 @@ const styles = StyleSheet.create({
   badge: { backgroundColor: '#4CAF50', marginRight: 4 },
   commentText: { fontSize: 14, color: '#333' },
   timestamp: { fontSize: 12, color: '#666', marginTop: 8 },
-  voteContainer: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-  voteCount: { fontSize: 14, color: '#333' },
 });
 
 export default DetailsScreen;

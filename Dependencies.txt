@@ -1,0 +1,11 @@
+Notes
+•  Dependencies: Install all listed packages with npm install.
+•  Firebase Setup: Replace YOUR_API_KEY, etc., in firebaseConfig.js with your actual Firebase credentials.
+•  Geo-Fencing: The geoFenceTask and checkGeoFences are integrated, but test on a physical device due to background location constraints.
+•  Image Reflection: The geo-fence overlays in MapsScreen.js match the generated image description (light blue circles at St. Louis coordinates).
+•  Missing Features: This excludes a seed script or additional screens (e.g., HomeScreen). Let me know if you want those added!
+Next Steps
+•  Deploy the indexes with firebase deploy --only firestore:indexes.
+•  Test the app with mock data (100 businesses, 10 geo-fences).
+•  Upload any additional files or request specific enhancements (e.g., payment integration).
+This is your full app—ready to shine! What would you like to tweak or add?

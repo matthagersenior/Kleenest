@@ -1,0 +1,119 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, Image, Button } from 'react-native';
+import Carousel from 'react-native-snap-carousel'; // New
+import { db } from '../firebaseConfig';
+import { useNavigation } from '@react-navigation/native';
+
+const HomeScreen = () => {
+  const [ads, setAds] = useState([]);
+  const [recentActivity, setRecentActivity] = useState([]);
+  const [nearbyServices, setNearbyServices] = useState([]);
+  const [userStatus, setUserStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const adsSnap = await db.collection('businesses')
+          .where('isPremium', '==', true)
+          .limit(3)
+          .get();
+        setAds(adsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+
+        const activitySnap = await db.collectionGroup('qrScans')
+          .orderBy('timestamp', 'desc')
+          .limit(5)
+          .get();
+        setRecentActivity(activitySnap.docs.map(doc => doc.data()));
+
+        const geoFirestore = new (require('geofirestore').GeoFirestore)(db.collection('businesses'));
+        const center = new firebase.firestore.GeoPoint(38.6270, -90.1994);
+        const radius = 5;
+        const nearbySnap = await geoFirestore.near({ center, radius }).get();
+        setNearbyServices(nearbySnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+
+        const userDoc = await db.collection('users').doc(firebase.auth().currentUser?.uid).get();
+        setUserStatus(userDoc.data());
+      } catch (error) {
+        console.error('Error fetching home data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const renderCarouselItem = ({ item }) => (
+    <View style={styles.adContainer}>
+      <Image source={{ uri: item.adBanner }} style={styles.adImage} />
+      <Text style={styles.businessName}>{item.name}</Text>
+    </View>
+  );
+
+  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Welcome to Kleenest</Text>
+
+      {/* Targeted Ads Carousel */}
+      <Text style={styles.sectionTitle}>Sponsored</Text>
+      <Carousel
+        data={ads}
+        renderItem={renderCarouselItem}
+        sliderWidth={350}
+        itemWidth={250}
+        autoplay
+        loop
+      />
+
+      {/* Recent Activity */}
+      <Text style={styles.sectionTitle}>Recent Activity</Text>
+      <FlatList
+        data={recentActivity}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <Text style={styles.activity}>Scanned at {item.businessId} on {item.timestamp.toDate().toLocaleDateString()}</Text>
+        )}
+      />
+
+      {/* Nearby Services */}
+      <Text style={styles.sectionTitle}>Services Near You</Text>
+      <FlatList
+        data={nearbyServices}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <Button
+            title={item.name}
+            onPress={() => navigation.navigate('Details', { id: item.id })}
+            color="#007bff"
+          />
+        )}
+      />
+
+      {/* User Status */}
+      {userStatus && (
+        <View style={styles.status}>
+          <Text style={styles.statusText}>Points: {userStatus.points}</Text>
+          <Text style={styles.statusText}>Badges: {userStatus.badges?.join(', ')}</Text>
+        </View>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  loading: { flex: 1, justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', marginVertical: 10 },
+  adContainer: { padding: 12, backgroundColor: '#e8f4f8', borderRadius: 8 },
+  adImage: { width: 200, height: 100, borderRadius: 8 },
+  businessName: { fontWeight: '600', fontSize: 16 },
+  activity: { fontSize: 14, marginBottom: 8 },
+  status: { marginTop: 20 },
+  statusText: { fontSize: 16, marginBottom: 8 },
+});
+
+export default HomeScreen;

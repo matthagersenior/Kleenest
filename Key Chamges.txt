@@ -1,0 +1,24 @@
+Key Changes in the Merged Version
+•  Firestore Import: Switched to db from firebase.firestore() for consistency with your app’s firebaseConfig.js.
+•  QR Scanning: Restored the QR scanning feature with BarCodeScanner and scanning state, critical for B2B revenue ($750K Year 2).
+•  Pagination: Kept the limit(20) for comments to ensure scalability, as discussed for 1.25M users.
+•  Navigation: Added useNavigation to support QR scan navigation, aligning with App.js routing.
+•  Stats: Adopted the simpler stats layout from your version but retained the QR-certified badge for UX consistency with MapsScreen.js.
+•  Removed Unused Import: Dropped TouchableOpacity since it’s not used.
+Integration with Your App
+This updated DetailsScreen.js fits seamlessly into the complete app code I provided earlier, replacing the previous version. It aligns with:
+•  MapsScreen.js: QR scanning navigates to DetailsScreen, and geo-fence data enhances context.
+•  BusinessDashboard.js: Cleanliness scores and QR scans feed into analytics.
+•  ProfileScreen.js: User comments tie into gamification (points, badges).
+•  firebaseConfig.js and firestore.indexes.json: The comments query uses the timestamp index for performance.
+Business Plan Context
+The updated DetailsScreen.js supports your Q3 2026 St. Louis beta launch by:
+•  Driving B2B Revenue: QR scanning and sponsored ads contribute to $750K Year 2 from 2,500 businesses.
+•  Enhancing B2C Engagement: Comment filtering and cleanliness stats boost retention to 75%, targeting $1.6M from 550K users.
+•  Investor Appeal: Scalable queries and QR integration signal a $12.12M buyout potential.
+Next Steps
+•  Replace the File: Update your src/screens/DetailsScreen.js with the merged version above.
+•  Test: Verify QR scanning and comment pagination on a device with mock data (100 restrooms, 1,000 comments).
+•  Upload More Files: If you have other versions of files (e.g., a newer MapsScreen.js or a seed script), share them to ensure consistency.
+•  Clarify: If this wasn’t the intended version or you meant a different file, let me know!
+Is this what you were looking for, or is there another specific file or feature you’d like me to check?

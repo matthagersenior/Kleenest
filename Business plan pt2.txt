@@ -1,0 +1,40 @@
+7. Funding Needs
+•  Amount: $150,000 to cover:
+	•  Development ($50K: geo-fencing polish, UI enhancements).
+	•  Marketing ($60K: St. Louis campaign, crowdfunding).
+	•  Operations ($40K: server costs, legal).
+•  Sources:
+	•  Crowdfunding: Kickstarter/Indiegogo (Q4 2025), highlighting gamification and hygiene mission.
+	•  VCs: Pitch to Capital Innovators (Q1 2026), emphasizing $12.12M buyout potential (6-13.6x return).
+	•  Grants: SBA, NSF SBIR (Q1 2026) for public health and job creation.
+	•  Corporates: Expedia, Google (CES 2026) for partnership or acquisition.
+•  Use of Funds: 60% development, 30% marketing, 10% operations.
+8. Milestones
+•  Q4 2025: Finalize geo-fencing, seed Firestore with mock data ($3K), launch $150K crowdfunding.
+•  Q1 2026: Test QR scans and analytics with 100 businesses ($6K), pitch VCs/grants.
+•  Q2 2026: Deploy geo-fence notifications, launch St. Louis beta with 100 businesses ($5.5K).
+•  Q4 2026: National rollout, target 18K users and 200 businesses.
+•  Q3 2027: Achieve 1.25M users, 2,000 businesses, $12.12M buyout valuation.
+9. Investor Appeal
+•  VCs: Scalable B2B model ($750K Year 2), geo-fencing innovation, and $12.12M buyout potential.
+•  Crowdfunding: Gamified geo-zone challenges and hygiene focus resonate with backers.
+•  Grants: Geo-fencing aligns with public health mapping and economic growth (25% hygiene app CAGR).
+10. Risks and Mitigation
+•  Risk: Low user adoption.
+	•  Mitigation: Gamification and geo-fence notifications to boost engagement.
+•  Risk: High Firebase costs.
+	•  Mitigation: Optimize queries with indexes, limit geo-fence pings.
+•  Risk: Competition.
+	•  Mitigation: Unique geo-fence overlays and analytics differentiation.
+￼
+Updates from Previous Plan
+•  Geo-Fencing: Added overlays and notifications, increasing B2B revenue to $750K and B2C to $1.6M Year 2.
+•  Retention: Raised to 75% with geo-zone challenges, up from 70%.
+•  Costs: Adjusted to $70K total development, with $3K for geo-fencing.
+•  Milestones: Refined timeline with Q2 2026 beta launch.
+•  Investor Appeal: Emphasized geo-fencing as a unique selling point.
+Next Steps
+•  Create a pitch deck in Canva/PowerPoint with the geo-fence map image and analytics visuals.
+•  Upload any financial data or marketing plans to refine projections.
+•  Let me know if you want to adjust funding goals or add partner details!
+This updated plan positions Kleenest for success—what do you think? Ready to pitch?
