@@ -1,0 +1,148 @@
+FIRESTORE PROJECT SPECIFICATION
+===============================
+
+1. OVERVIEW
+-----------
+This project integrates React Native, Firebase (Firestore), and Expo to deliver a business analytics platform featuring:
+- QR code scanning
+- Geo-fencing for businesses
+- Analytics dashboard
+- Map-based QR-certified business markers
+
+Key app goals:
+- Track QR scans by users and display analytics
+- Support B2B subscriptions and geo-location analytics
+- Enable scalable Firestore data and index optimization
+
+Tech stack: Expo / React Native / Firebase / react-native-chart-kit / expo-camera
+
+
+2. FIRESTORE DATA STRUCTURE
+---------------------------
+Collections and document schemas:
+
+Path: /businesses/{businessId}
+- name: string
+- ownerId: string
+- qrCertified: boolean
+- lat: number
+- lng: number
+- address: string
+- createdAt: timestamp
+
+Path: /users/{userId}
+- name: string
+- email: string
+- phone: string
+- joinedAt: timestamp
+
+Path: /businesses/{businessId}/qrScans/{scanId}
+- userId: string
+- timestamp: timestamp
+- location: GeoPoint
+- device: string
+
+Path: /geoFences/{geoFenceId}
+- lat: number
+- lng: number
+- radius: number
+- businessId: string
+- active: boolean
+
+Example data supports 100 businesses, 1,000 users, and 500 QR scans (for St. Louis beta Q2 2026).
+
+
+3. FIRESTORE INDEXES
+--------------------
+// firestore.indexes.json
+{
+  "fieldOverrides": [
+    { "collectionGroup": "comments", "fieldPath": "timestamp", "indexes": [{ "order": "DESCENDING" }] },
+    { "collectionGroup": "qrScans", "fieldPath": "timestamp", "indexes": [{ "order": "DESCENDING" }] },
+    { "collectionGroup": "qrScans", "fieldPath": "location", "indexes": [{ "order": "ASCENDING" }] },
+    { "collectionGroup": "businesses", "fieldPath": "lat", "indexes": [{ "order": "ASCENDING" }] },
+    { "collectionGroup": "businesses", "fieldPath": "lng", "indexes": [{ "order": "ASCENDING" }] },
+    { "collectionGroup": "ratings", "fieldPath": "timestamp", "indexes": [{ "order": "DESCENDING" }] },
+    { "collectionGroup": "cleanlinessAlerts", "fieldPath": "timestamp", "indexes": [{ "order": "DESCENDING" }] },
+    { "collectionGroup": "cleanlinessAlerts", "fieldPath": "resolved", "indexes": [{ "order": "ASCENDING" }] },
+    { "collectionGroup": "commentRatings", "fieldPath": "timestamp", "indexes": [{ "order": "DESCENDING" }] },
+    { "collectionGroup": "commentRatings", "fieldPath": "vote", "indexes": [{ "order": "ASCENDING" }] }
+  ]
+}
+
+
+4. QUERY AND FETCH LOGIC
+------------------------
+// src/screens/BusinessDashboard.js (partial)
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const user = auth.currentUser;
+      const businessDoc = await db
+        .collection('businesses')
+        .where('ownerId', '==', user.uid)
+        .limit(1)
+        .get();
+      if (!businessDoc.empty) {
+        setBusiness(businessDoc.docs[0].data());
+        const scansSnap = await db
+          .collection('businesses')
+          .doc(businessDoc.docs[0].id)
+          .collection('qrScans')
+          .orderBy('timestamp', 'desc')
+          .limit(24)
+          .get();
+        setScans(scansSnap.docs.map(doc => doc.data()));
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchData();
+}, []);
+
+// src/screens/MapsScreen.js (partial)
+useEffect(() => {
+  const fetchBusinesses = async () => {
+    try {
+      const querySnapshot = await db
+        .collection('businesses')
+        .where('lat', '>=', 38.5)
+        .where('lat', '<=', 38.7)
+        .get();
+      const businessData = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setBusinesses(businessData);
+    } catch (error) {
+      console.error('Error fetching businesses:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchBusinesses();
+}, []);
+
+
+5. DEPLOYMENT COMMAND
+---------------------
+firebase deploy --only firestore:indexes
+
+
+6. BUSINESS AND ANALYTIC CONTEXT
+--------------------------------
+Revenue Impact:
+- QR scans generate analytics insights and engagement metrics.
+- 500 premium businesses yield $180K annual revenue impact.
+- Scalable to 1.25M users, supporting B2B/B2C subscriptions and ad licensing.
+
+Target Growth:
+- $111K Year 1
+- $2.3M Year 2
+- $5.4M Year 3
+- $12.12M projected buyout by Q3 2027
+
+Optimized for investor appeal and technical scalability.
