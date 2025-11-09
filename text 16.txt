@@ -1,0 +1,13 @@
+// Businesses collection
+/businesses/{businessId}
+  - name: string
+  - latitude: number
+  - longitude: number
+  - rating: number
+  - isActive: boolean
+  - isSponsored: boolean
+  - photoUrls: array[string]
+
+// Users collection
+/users/{userId}
+  - subscription: 'free' | 'premium'

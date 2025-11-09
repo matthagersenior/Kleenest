@@ -1,0 +1,81 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, Button, StyleSheet, Image, ActivityIndicator } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { db } from '../firebaseConfig';
+
+const AdEditorScreen = ({ route }) => {
+  const [adBanner, setAdBanner] = useState('');
+  const [adText, setAdText] = useState('');
+  const [loading, setLoading] = useState(true);
+  const { businessId } = route.params;
+
+  useEffect(() => {
+    const fetchAd = async () => {
+      try {
+        const businessDoc = await db.collection('businesses').doc(businessId).get();
+        if (businessDoc.exists) {
+          const data = businessDoc.data();
+          setAdBanner(data.adBanner || '');
+          setAdText(data.adText || '');
+        }
+      } catch (error) {
+        console.error('Error fetching ad:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAd();
+  }, [businessId]);
+
+  const handleImageUpload = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status === 'granted') {
+      const result = await ImagePicker.launchImageLibraryAsync();
+      if (!result.canceled) {
+        setAdBanner(result.assets[0].uri);
+        // TODO: Upload to Firebase Storage
+      }
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      await db.collection('businesses').doc(businessId).update({
+        adBanner,
+        adText,
+      });
+      alert('Ad updated successfully!');
+    } catch (error) {
+      console.error('Error saving ad:', error);
+    }
+  };
+
+  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Edit Your Ad</Text>
+      <TextInput
+        value={adText}
+        onChangeText={setAdText}
+        placeholder="Ad Text"
+        style={styles.input}
+      />
+      <Button title="Upload Ad Image" onPress={handleImageUpload} color="#007bff" />
+      {adBanner && (
+        <Image source={{ uri: adBanner }} style={styles.adImage} />
+      )}
+      <Button title="Save Ad" onPress={handleSave} color="#007bff" />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  loading: { flex: 1, justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
+  input: { borderWidth: 1, borderColor: '#ddd', padding: 12, borderRadius: 8, marginBottom: 16 },
+  adImage: { width: '100%', height: 120, borderRadius: 8, marginVertical: 16 },
+});
+
+export default AdEditorScreen;

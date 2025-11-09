@@ -1,0 +1,2 @@
+// In ProfileScreen.tsx
+const userIsPremium = useSubscriptionStatus(); // Implement based on your payment processor

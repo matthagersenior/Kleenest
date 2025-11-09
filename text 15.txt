@@ -1,0 +1,92 @@
+import React, { useState, useEffect } from 'react';
+import { View, TextInput, Button, StyleSheet, Text, ActivityIndicator } from 'react-native';
+import { Badge } from 'react-native-elements';
+import { getAuth, onAuthStateChanged, updateProfile } from 'firebase/auth';
+import { getFirestore, doc, getDoc, setDoc } from 'firebase/firestore';
+import { firebase } from '../firebaseConfig';
+
+const ProfileScreen = () => {
+  const [user, setUser] = useState(null);
+  const [name, setName] = useState('');
+  const [points, setPoints] = useState(0);
+  const [badges, setBadges] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const auth = getAuth();
+  const db = getFirestore();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setUser(user);
+        setName(user.displayName || '');
+        
+        // Fetch user profile from Firestore
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        if (userDoc.exists()) {
+          setPoints(userDoc.data().points || 0);
+          setBadges(userDoc.data().badges || []);
+        }
+      }
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleSave = async () => {
+    try {
+      await updateProfile(user, { displayName: name });
+      await setDoc(doc(db, 'users', user.uid), {
+        name,
+        email: user.email,
+        points: points + 10, // Award 10 points for updating profile
+        badges: badges.includes('Profile Scout') ? badges : [...badges, 'Profile Scout'],
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  if (loading) return <ActivityIndicator style={styles.loading} />;
+
+  return (
+    <View style={styles.container}>
+      {user ? (
+        <>
+          <Text style={styles.title}>Your Profile</Text>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Name"
+            style={styles.input}
+          />
+          
+          <View style={styles.stats}>
+            <Text style={styles.stat}>⭐ Points: {points}</Text>
+            <View style={styles.badges}>
+              {badges.map((badge) => (
+                <Badge key={badge} value={badge} containerStyle={styles.badge} />
+              ))}
+            </View>
+          </View>
+
+          <Button title="Save Profile" onPress={handleSave} />
+        </>
+      ) : (
+        <Button title="Log In" onPress={() => {}} />
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  loading: { flex: 1, justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
+  input: { borderWidth: 1, borderColor: '#ddd', padding: 12, borderRadius: 8, marginBottom: 16 },
+  stats: { marginBottom: 20 },
+  stat: { fontSize: 16, marginBottom: 8 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  badge: { marginRight: 8 },
+});
+
+export default ProfileScreen;

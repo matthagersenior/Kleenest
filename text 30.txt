@@ -1,0 +1,19 @@
+// Add premium filters and badge logic
+const Filters = ({ userIsPremium }: { userIsPremium: boolean }) => {
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
+  
+  const FREE_FILTERS = ['ADA', 'Baby Changing'];
+  const PREMIUM_FILTERS = ['Luxury', 'Paid Access'];
+
+  return (
+    <View style={styles.filterContainer}>
+      {[...FREE_FILTERS, ...(userIsPremium ? PREMIUM_FILTERS : [])].map((filter) => (
+        <TouchableOpacity
+          key={filter}
+          style={[
+            styles.filterButton,
+            selectedAmenities.includes(filter) && styles.activeFilter,
+            !userIsPremium && PREMIUM_FILTERS.includes(filter) && styles.lockedFilter
+          ]}
+          onPress={() => {
+            if (PREMIUM_FILTERS.includes(filter) && !userIs

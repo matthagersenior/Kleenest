@@ -1,0 +1,103 @@
+const { db, firebase } = require('./src/firebaseConfig');
+
+const seedData = async () => {
+  try {
+    // Seed Users
+    for (let i = 0; i < 1000; i++) {
+      await db.collection('users').doc(`user${i}`).set({
+        name: `User ${i}`,
+        email: `user${i}@example.com`,
+        points: Math.floor(Math.random() * 1000),
+        badges: i % 5 === 0 ? ['QR Scout', 'Profile Scout'] : ['Profile Scout'],
+        qrScans: Math.floor(Math.random() * 50),
+        isPremium: i % 10 === 0,
+        preferredStyle: ['single-stall', 'gender-neutral', 'multi-stall'][Math.floor(Math.random() * 3)],
+        preferredLocations: i % 10 === 0 ? [{ id: `biz${i % 100}`, name: `Business ${i % 100}` }] : [],
+      });
+    }
+
+    // Seed Businesses and Restrooms
+    for (let i = 0; i < 100; i++) {
+      const businessId = `biz${i}`;
+      const restroomId = `rest${i}`;
+      await db.collection('businesses').doc(businessId).set({
+        name: `Business ${i}`,
+        lat: 38.5 + Math.random() * 0.2,
+        lng: -90.3 + Math.random() * 0.2,
+        rating: Math.floor(Math.random() * 5) + 1,
+        cleanlinessScore: Math.floor(Math.random() * 5) + 1,
+        isPremium: i % 2 === 0,
+        ownerId: `user${i}`,
+        qrCodeUrl: i % 2 ? `kleen.est/biz/${businessId}` : null,
+        qrStickerUrl: i % 2 ? `https://qrcodemonkey.com/sticker/${businessId}` : null,
+        adBanner: `https://example.com/ad${i}.jpg`,
+        adText: `Visit Business ${i}!`,
+        placeId: `place${businessId}`,
+        amenities: ['handicap-accessible', 'baby-changing'][Math.floor(Math.random() * 2)],
+      });
+
+      await db.collection('restrooms').doc(restroomId).set({
+        businessId,
+        usageCount: Math.floor(Math.random() * 100),
+        cleanlinessScore: Math.floor(Math.random() * 5) + 1,
+        qrCodeUrl: i % 2 ? `kleen.est/rest/${restroomId}` : null,
+        qrStickerUrl: i % 2 ? `https://qrcodemonkey.com/sticker/${restroomId}` : null,
+      });
+
+      // Seed Stalls
+      for (let j = 1; j <= 3; j++) {
+        await db.collection('businesses').doc(businessId).collection('stalls').doc(`stall${j}`).set({
+          id: `stall${j}`,
+          isOpen: Math.random() > 0.5,
+          lastServiced: new Date(),
+          serviceFrequency: 'daily',
+        });
+      }
+
+      // Seed Comments
+      for (let j = 0; j < 10; j++) {
+        await db.collection('restrooms').doc(restroomId).collection('comments').doc(`comment${j}`).set({
+          text: `Comment ${j} for restroom ${i}`,
+          user: {
+            name: `User ${j}`,
+            isPremium: j % 5 === 0,
+            badges: j % 5 === 0 ? ['QR Scout'] : [],
+            rank: Math.floor(Math.random() * 100),
+          },
+          rating: Math.floor(Math.random() * 5) + 1,
+          timestamp: new Date(),
+        });
+      }
+
+      // Seed QR Scans
+      for (let j = 0; j < 10; j++) {
+        await db.collection('businesses').doc(businessId).collection('qrScans').doc(`scan${j}`).set({
+          id: `scan${j}`,
+          userId: `user${j}`,
+          businessId,
+          timestamp: new Date(),
+          location: new firebase.firestore.GeoPoint(38.6270, -90.1994),
+          shareUrl: `kleen.est/share/scan${j}`,
+        });
+      }
+    }
+
+    // Seed GeoFences
+    for (let i = 0; i < 10; i++) {
+      await db.collection('geoFences').doc(`fence${i}`).set({
+        name: `GeoFence ${i}`,
+        center: new firebase.firestore.GeoPoint(38.5 + Math.random() * 0.2, -90.3 + Math.random() * 0.2),
+        radius: 0.5,
+        type: i % 2 ? 'notification' : 'analytics',
+        businessId: `biz${i}`,
+        message: `Welcome to GeoFence ${i}!`,
+      });
+    }
+
+    console.log('Data seeded successfully!');
+  } catch (error) {
+    console.error('Error seeding data:', error);
+  }
+};
+
+seedData();

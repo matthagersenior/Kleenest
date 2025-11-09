@@ -1,0 +1,194 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, Button, StyleSheet, ActivityIndicator, Picker } from 'react-native';
+import { Badge } from 'react-native-elements';
+import * as Sharing from 'expo-sharing';
+import { auth, db } from '../firebaseConfig';
+
+const ProfileScreen = () => {
+  const [user, setUser] = useState(null);
+  const [name, setName] = useState('');
+  const [points, setPoints] = useState(0);
+  const [badges, setBadges] = useState([]);
+  const [qrScans, setQrScans] = useState(0);
+  const [recentScan, setRecentScan] = useState(null);
+  const [preferredStyle, setPreferredStyle] = useState('');
+  const [preferredLocations, setPreferredLocations] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        setName(currentUser.displayName || '');
+        try {
+          const userDoc = await db.collection('users').doc(currentUser.uid).get();
+          if (userDoc.exists) {
+            const data = userDoc.data();
+            setPoints(data.points || 0);
+            setBadges(data.badges || []);
+            setQrScans(data.qrScans || 0);
+            setPreferredStyle(data.preferredStyle || '');
+            setPreferredLocations(data.preferredLocations || []);
+          }
+          const scansSnap = await db
+            .collectionGroup('qrScans')
+            .where('userId', '==', currentUser.uid)
+            .orderBy('timestamp', 'desc')
+            .limit(1)
+            .get();
+          if (!scansSnap.empty) {
+            setRecentScan(scansSnap.docs[0].data());
+          }
+        } catch (error) {
+          console.error('Error fetching profile:', error);
+        }
+      }
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleSave = async () => {
+    if (!user) return;
+    try {
+      await auth.currentUser.updateProfile({ displayName: name });
+      const newBadges = badges.includes('Profile Scout')
+        ? badges
+        : [...badges, 'Profile Scout'];
+      await db.collection('users').doc(user.uid).set({
+        name,
+        email: user.email,
+        points: points + 10,
+        badges: newBadges,
+        qrScans,
+        preferredStyle,
+        preferredLocations: user.isPremium ? preferredLocations : [],
+      }, { merge: true });
+      setPoints(points + 10);
+      setBadges(newBadges);
+    } catch (error) {
+      console.error('Error saving profile:', error);
+    }
+  };
+
+  const handleQrScan = async () => {
+    try {
+      const newScans = qrScans + 1;
+      const newPoints = points + 15;
+      const newBadges = newScans >= 10 && !badges.includes('QR Scout')
+        ? [...badges, 'QR Scout']
+        : badges;
+      await db.collection('users').doc(user.uid).set({
+        qrScans: newScans,
+        points: newPoints,
+        badges: newBadges,
+      }, { merge: true });
+      setQrScans(newScans);
+      setPoints(newPoints);
+      setBadges(newBadges);
+
+      const scanId = `scan${Date.now()}`;
+      const shareUrl = `kleen.est/share/${scanId}`;
+      await db
+        .collection('businesses')
+        .doc('abc123')
+        .collection('qrScans')
+        .doc(scanId)
+        .set({
+          id: scanId,
+          userId: user.uid,
+          businessId: 'abc123',
+          timestamp: new Date(),
+          location: new firebase.firestore.GeoPoint(38.6270, -90.1994),
+          shareUrl,
+        });
+      setRecentScan({ id: scanId, shareUrl });
+    } catch (error) {
+      console.error('Error updating QR scan:', error);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!recentScan?.shareUrl) return;
+    try {
+      const message = `Just scanned a QR code at a clean restroom with Kleenest! Check it out: ${recentScan.shareUrl} #Kleenest`;
+      await Sharing.shareAsync(recentScan.shareUrl, {
+        dialogTitle: 'Share your QR scan!',
+        mimeType: 'text/plain',
+        UTI: 'public.text',
+        message,
+      });
+      await db.collection('users').doc(user.uid).update({
+        points: points + 20,
+      });
+      setPoints(points + 20);
+    } catch (error) {
+      console.error('Error sharing:', error);
+    }
+  };
+
+  if (loading) return <ActivityIndicator style={styles.loading} />;
+
+  return (
+    <View style={styles.container}>
+      {user ? (
+        <>
+          <Text style={styles.title}>Your Profile</Text>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Name"
+            style={styles.input}
+          />
+          <Picker
+            selectedValue={preferredStyle}
+            onValueChange={setPreferredStyle}
+            style={styles.picker}
+          >
+            <Picker.Item label="Select Bathroom Style" value="" />
+            <Picker.Item label="Single-Stall" value="single-stall" />
+            <Picker.Item label="Gender-Neutral" value="gender-neutral" />
+            <Picker.Item label="Multi-Stall" value="multi-stall" />
+          </Picker>
+          <View style={styles.stats}>
+            <Text style={styles.stat}>⭐ Points: {points}</Text>
+            <Text style={styles.stat}>📷 QR Scans: {qrScans}</Text>
+            <View style={styles.badges}>
+              {badges.map(badge => (
+                <Badge key={badge} value={badge} containerStyle={styles.badge} />
+              ))}
+            </View>
+          </View>
+          {user.isPremium && (
+            <FlatList
+              data={preferredLocations}
+              keyExtractor={item => item.id}
+              renderItem={({ item }) => <Text>{item.name}</Text>}
+            />
+          )}
+          <Button title="Save Profile" onPress={handleSave} color="#007bff" />
+          <Button title="Simulate QR Scan" onPress={handleQrScan} color="#007bff" />
+          {recentScan && (
+            <Button title="Share QR Scan" onPress={handleShare} color="#007bff" />
+          )}
+        </>
+      ) : (
+        <Button title="Log In" onPress={() => {}} color="#007bff" />
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  loading: { flex: 1, justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
+  input: { borderWidth: 1, borderColor: '#ddd', padding: 12, borderRadius: 8, marginBottom: 16 },
+  picker: { height: 50, marginBottom: 16 },
+  stats: { marginBottom: 20 },
+  stat: { fontSize: 16, marginBottom: 8 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  badge: { marginRight: 8 },
+});
+
+export default ProfileScreen;

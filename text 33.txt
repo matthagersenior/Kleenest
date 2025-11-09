@@ -1,0 +1,71 @@
+import React, { useState, useEffect } from 'react';
+import { View, FlatList, TextInput, Button, StyleSheet } from 'react-native';
+import { ThemedText, ThemedView } from '@/components';
+import { getFirestore, doc, collection, query, onSnapshot, addDoc } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
+
+const DetailsScreen = ({ route }) => {
+  const [reviews, setReviews] = useState([]);
+  const [newReview, setNewReview] = useState('');
+  const { businessId } = route.params;
+  const auth = getAuth();
+
+  useEffect(() => {
+    const q = query(
+      collection(getFirestore(), 'businesses', businessId, 'reviews'),
+      orderBy('timestamp', 'desc'),
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setReviews(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const submitReview = async () => {
+    if (!newReview.trim()) return;
+
+    await addDoc(collection(getFirestore(), 'businesses', businessId, 'reviews'), {
+      text: newReview,
+      userId: auth.currentUser.uid,
+      userName: auth.currentUser.displayName,
+      timestamp: new Date(),
+    });
+
+    setNewReview('');
+  };
+
+  return (
+    <ThemedView style={styles.container}>
+      <ThemedText type="title">Reviews</ThemedText>
+      
+      <FlatList
+        data={reviews}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <ThemedView style={styles.reviewCard}>
+            <ThemedText type="subtitle">{item.userName}</ThemedText>
+            <ThemedText>{item.text}</ThemedText>
+          </ThemedView>
+        )}
+      />
+
+      <TextInput
+        value={newReview}
+        onChangeText={setNewReview}
+        placeholder="Write a review..."
+        style={styles.input}
+      />
+      <Button title="Submit Review" onPress={submitReview} />
+    </ThemedView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  reviewCard: { padding: 16, marginVertical: 8, borderRadius: 8 },
+  input: { borderWidth: 1, padding: 8, marginVertical: 8 },
+});
+
+export default DetailsScreen;

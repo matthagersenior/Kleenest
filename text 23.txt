@@ -1,0 +1,17 @@
+const BusinessMarker = ({ business, userIsPremium }: { 
+  business: Business; 
+  userIsPremium: boolean 
+}) => (
+  <View style={styles.markerContainer}>
+    {/* Verified Business Badge */}
+    {business.isVerified && <Text style={styles.kBadge}>🔵K</Text>}
+    
+    {/* Sponsored Business Badge */}
+    {business.isSponsored && <Text>⭐</Text>}
+    
+    {/* Premium User-Only Badges */}
+    {userIsPremium && business.rating >= 4.5 && (
+      <Text style={styles.premiumBadge}>🏅</Text>
+    )}
+  </View>
+);

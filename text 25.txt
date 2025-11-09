@@ -1,0 +1,38 @@
+const BusinessDashboard = () => {
+  const [analytics, setAnalytics] = useState({
+    views: 0,
+    checkins: 0,
+    rating: 0,
+  });
+
+  useEffect(() => {
+    const businessRef = doc(db, 'businesses', auth.currentUser?.businessId);
+    onSnapshot(businessRef, (doc) => {
+      setAnalytics(doc.data()?.analytics || {});
+    });
+  }, []);
+
+  return (
+    <ScrollView>
+      <Text>🚀 Business Tools</Text>
+      
+      {/* QR Code Generator */}
+      <QRCode
+        value={`https://kleenest.app/business/${auth.currentUser?.businessId}`}
+      />
+      
+      {/* Analytics */}
+      <View style={styles.stats}>
+        <StatItem label="Views" value={analytics.views} />
+        <StatItem label="Check-ins" value={analytics.checkins} />
+        <StatItem label="Rating" value={analytics.rating} />
+      </View>
+      
+      {/* Promo Content Editor */}
+      <TextInput 
+        placeholder="Promo text (max 140 chars)"
+        maxLength={140}
+      />
+    </ScrollView>
+  );
+};

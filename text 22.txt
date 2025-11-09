@@ -1,0 +1,276 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, Button, Image, StyleSheet, ActivityIndicator, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
+import { getAuth } from 'firebase/auth';
+import { getFirestore, collection, query, where, onSnapshot } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ThemedText } from '@/components/ThemedText';
+import { ThemedView } from '@/components/ThemedView';
+import { firebaseApp } from '@/services/firebase';
+import ImagePicker from 'react-native-image-picker';
+
+const db = getFirestore(firebaseApp);
+const storage = getStorage(firebaseApp);
+
+export default function MapsScreen() {
+  const [selectedBusiness, setSelectedBusiness] = useState(null);
+  const [businesses, setBusinesses] = useState([]);
+  const [userIsPremium, setUserIsPremium] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [minRating, setMinRating] = useState(0);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const auth = getAuth();
+
+  // Real-time business data with rating filter
+  useEffect(() => {
+    const businessesQuery = query(
+      collection(db, 'businesses'),
+      where('rating', '>=', minRating),
+      where('isActive', '==', true)
+    );
+
+    const unsubscribe = onSnapshot(businessesQuery, (snapshot) => {
+      const businessData = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        photoUrls: []
+      }));
+      setBusinesses(businessData);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [minRating]);
+
+  // Fetch business photos
+  useEffect(() => {
+    const fetchPhotos = async () => {
+      const updatedBusinesses = await Promise.all(businesses.map(async business => {
+        const photosRef = ref(storage, `businesses/${business.id}`);
+        const photoUrls = await getDownloadURL(photosRef).catch(() => []);
+        return { ...business, photoUrls };
+      });
+      setBusinesses(updatedBusinesses);
+    };
+
+    if (businesses.length > 0) fetchPhotos();
+  }, [businesses]);
+
+  // Premium status check
+  useEffect(() => {
+    if (auth.currentUser) {
+      const userRef = doc(db, 'users', auth.currentUser.uid);
+      onSnapshot(userRef, (doc) => {
+        setUserIsPremium(doc.data()?.subscription === 'premium');
+      });
+    }
+  }, [auth.currentUser]);
+
+  const handlePhotoUpload = async () => {
+    setUploadingPhoto(true);
+    ImagePicker.launchImageLibrary({ mediaType: 'photo' }, async (response) => {
+      if (!response.didCancel && !response.error) {
+        try {
+          const photoRef = ref(storage, `businesses/${selectedBusiness.id}/${Date.now()}.jpg`);
+          await uploadBytes(photoRef, response.uri);
+          const photoUrl = await getDownloadURL(photoRef);
+          
+          await updateDoc(doc(db, 'businesses', selectedBusiness.id), {
+            photoUrls: arrayUnion(photoUrl)
+          });
+        } catch (error) {
+          console.error('Upload failed:', error);
+        }
+      }
+      setUploadingPhoto(false);
+    });
+  };
+
+  const RatingFilter = () => (
+    <View style={styles.filterContainer}>
+      {[0, 3, 4].map((rating) => (
+        <TouchableOpacity
+          key={rating}
+          style={[styles.filterButton, minRating === rating && styles.activeFilter]}
+          onPress={() => setMinRating(rating)}
+        >
+          <Text style={styles.filterText}>
+            {rating === 0 ? 'All' : `${rating}+ Stars`}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+
+  if (loading) {
+    return (
+      <ThemedView style={styles.loadingContainer}>
+        <ActivityIndicator size="large" />
+      </ThemedView>
+    );
+  }
+
+  return (
+    <ThemedView style={styles.container}>
+      <RatingFilter />
+
+      <MapView
+        style={styles.map}
+        initialRegion={{
+          latitude: 37.78825,
+          longitude: -122.4324,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}>
+        {businesses.map((business) => (
+          <Marker
+            key={business.id}
+            coordinate={{
+              latitude: business.latitude,
+              longitude: business.longitude,
+            }}
+            onPress={() => setSelectedBusiness(business)}>
+            <View style={[
+              styles.markerContainer,
+              business.isSponsored && styles.sponsoredMarker,
+              business.rating >= 4 && styles.highRatedMarker
+            ]}>
+              <Text style={styles.markerText}>
+                {business.isSponsored ? '⭐' : '🚻'}
+              </Text>
+              <Text style={styles.ratingText}>{business.rating}</Text>
+            </View>
+          </Marker>
+        ))}
+      </MapView>
+
+      <Modal visible={!!selectedBusiness} animationType="slide">
+        <ThemedView style={styles.modalContainer}>
+          <ScrollView>
+            <Text style={styles.modalTitle}>{selectedBusiness?.name}</Text>
+            <Text>Rating: {selectedBusiness?.rating}/5</Text>
+            
+            <View style={styles.photosContainer}>
+              {selectedBusiness?.photoUrls?.map((uri, index) => (
+                <Image
+                  key={index}
+                  source={{ uri }}
+                  style={styles.photoThumbnail}
+                />
+              ))}
+            </View>
+
+            {userIsPremium && (
+              <TouchableOpacity
+                style={styles.uploadButton}
+                onPress={handlePhotoUpload}
+                disabled={uploadingPhoto}
+              >
+                <Text style={styles.uploadButtonText}>
+                  {uploadingPhoto ? 'Uploading...' : '📸 Upload Photo'}
+                </Text>
+              </TouchableOpacity>
+            )}
+
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setSelectedBusiness(null)}
+            >
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </ThemedView>
+      </Modal>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  map: { flex: 1 },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  filterContainer: { 
+    flexDirection: 'row', 
+    justifyContent: 'space-around',
+    paddingVertical: 10,
+    backgroundColor: 'white',
+    elevation: 3
+  },
+  filterButton: {
+    padding: 10,
+    borderRadius: 20,
+    backgroundColor: '#e0e0e0'
+  },
+  activeFilter: {
+    backgroundColor: '#007bff',
+  },
+  filterText: {
+    color: '#333',
+    fontWeight: 'bold'
+  },
+  markerContainer: {
+    backgroundColor: 'white',
+    padding: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    flexDirection: 'column',
+    alignItems: 'center'
+  },
+  sponsoredMarker: {
+    backgroundColor: '#fff3cd',
+    borderColor: '#ffeeba'
+  },
+  highRatedMarker: {
+    borderColor: '#4CAF50',
+    backgroundColor: '#e8f5e9'
+  },
+  markerText: { fontSize: 24 },
+  ratingText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#666'
+  },
+  modalContainer: {
+    flex: 1,
+    padding: 20
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 15
+  },
+  photosContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginVertical: 10
+  },
+  photoThumbnail: {
+    width: 100,
+    height: 100,
+    margin: 5,
+    borderRadius: 8
+  },
+  uploadButton: {
+    backgroundColor: '#007bff',
+    padding: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginVertical: 10
+  },
+  uploadButtonText: {
+    color: 'white',
+    fontWeight: 'bold'
+  },
+  closeButton: {
+    backgroundColor: '#ccc',
+    padding: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 20
+  },
+  closeButtonText: {
+    color: '#333',
+    fontWeight: 'bold'
+  }
+});

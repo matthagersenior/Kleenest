@@ -1,0 +1,78 @@
+import React, { useState, useEffect } from 'react';
+import { View, TextInput, Button, StyleSheet, ActivityIndicator } from 'react-native';
+import { ThemedText, ThemedView } from '@/components';
+import { getAuth, updateProfile } from 'firebase/auth';
+import { getFirestore, doc, onSnapshot, updateDoc } from 'firebase/firestore';
+
+const ProfileScreen = () => {
+  const [user, setUser] = useState(null);
+  const [displayName, setDisplayName] = useState('');
+  const [points, setPoints] = useState(0);
+  const [badges, setBadges] = useState([]);
+  const auth = getAuth();
+  const db = getFirestore();
+
+  useEffect(() => {
+    if (auth.currentUser) {
+      const userRef = doc(db, 'users', auth.currentUser.uid);
+      const unsubscribe = onSnapshot(userRef, (doc) => {
+        const data = doc.data();
+        setUser(data);
+        setDisplayName(data?.displayName || '');
+        setPoints(data?.points || 0);
+        setBadges(data?.badges || []);
+      });
+      return unsubscribe;
+    }
+  }, []);
+
+  const handleUpdateProfile = async () => {
+    try {
+      // Update Firebase Auth
+      await updateProfile(auth.currentUser, { displayName });
+      
+      // Update Firestore
+      await updateDoc(doc(db, 'users', auth.currentUser.uid), {
+        displayName,
+        points: points + 10, // Award points for updates
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return (
+    <ThemedView style={styles.container}>
+      <ThemedText type="title">Your Profile</ThemedText>
+      
+      <TextInput
+        value={displayName}
+        onChangeText={setDisplayName}
+        placeholder="Display Name"
+        style={styles.input}
+      />
+
+      <ThemedText>🎯 Points: {points}</ThemedText>
+      
+      <ThemedText>🏆 Badges:</ThemedText>
+      <View style={styles.badgesContainer}>
+        {badges.map((badge, index) => (
+          <ThemedView key={index} style={styles.badge}>
+            <ThemedText>{badge}</ThemedText>
+          </ThemedView>
+        ))}
+      </View>
+
+      <Button title="Save Profile" onPress={handleUpdateProfile} />
+    </ThemedView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  input: { borderWidth: 1, padding: 8, marginVertical: 8 },
+  badgesContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  badge: { backgroundColor: '#e0e0e0', padding: 8, borderRadius: 16 },
+});
+
+export default ProfileScreen;

@@ -1,7 +1,128 @@
-The app target users who seek a clean public restroom or a clean restroom.
-The app will be written in expo on the front end, and then the back end will be fire base and hosting will be offsite. The app will have five distinct tabs a home tab a map tab a profile tab a detailed tab and a business dashboard tab. The home table will display relevant information like targeted ads from premium business users recent user use utilities and services near you game vacation and profile status updates, etc..
-The maps tab will have free and premium features. Free features will be location and review information and any ad display for nearby businesses and we have a church radius feature premium users will have turned by turn and filter by amenities, etc.. 
-The profile tab is where users can change their information. You’ll see game vacation options. It’s badges titles users will see their history. Preferred locations as a premium option. All the premium option. Options would be great out the core MVP will offer information updates our user account updates like name address , nickname and preferred bathroom style.(?)
-The details tab will show information about recently selected location with targeted business ad for business premium users, premium users get at our ads based upon the based upon add revenue for free user model. premium users can edit their details and reviews in this page upload photos as well. I want to use Geo fencing for user interaction with the business i.e. how often they visited where they visited when they got there when they left also for future expansion how when stalls open when it’s closed when it’s being serviced, how often was serviced last time it was serviced. I want that data to be stored off site and used for possible monitor politicization in the future by selling data traffic and analysis to businesses I also want in my business plan to offer businesses, a stylized trademark iconic icon, including a QR code to their specific profile to be sold and placed as a sticker on business locations for users to interact with that data will help drive business sales because it will give business Caesars direct access to the analytics the business dashboard will allow premium business users to alter. Add edit any targeted add, and within the parameters of all the search features and functions and amenities that the app offers.
-I want the kleenest icon to show up every time you type in clean restroom near me or search for a bathroom and restroom in Google maps or Apple Maps. I want to partnership with tours and boards, state community, local city and any kind of public services agencies parks, etc..
-monetization will be through a premium model that uses ads like AdMob from Google, etc., and a subscription service of 299 a month for the premium model and then a business premium model that offers all the services for around $25 a month and a QR kit fee of $100 annually. Ideally, I would like to have a three year ramp up with an extra strategy of acquisition and minority ownership. 
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Badge, ButtonGroup } from 'react-native-elements';
+import { firebase } from '../firebaseConfig';
+
+const DetailsScreen = ({ route }) => {
+  const [restroom, setRestroom] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [sponsoredBusiness, setSponsoredBusiness] = useState(null);
+  const [selectedFilter, setSelectedFilter] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  const filters = ['All', 'Premium Users', 'Most Recent'];
+
+  useEffect(() => {
+    const db = firebase.firestore();
+    const fetchData = async () => {
+      try {
+        // Fetch restroom
+        const restroomDoc = await db.collection('restrooms').doc(route.params.id).get();
+        setRestroom(restroomDoc.data());
+
+        // Fetch sponsored business
+        const sponsoredSnap = await db.collection('businesses')
+          .where('isPremium', '==', true)
+          .limit(1)
+          .get();
+        setSponsoredBusiness(sponsoredSnap.docs[0]?.data());
+
+        // Fetch comments with user data
+        const commentsSnap = await db.collection('restrooms')
+          .doc(route.params.id)
+          .collection('comments')
+          .orderBy(selectedFilter === 2 ? 'timestamp' : 'user.rank', 'desc')
+          .get();
+
+        const commentsData = commentsSnap.docs.map(doc => ({
+          ...doc.data(),
+          id: doc.id,
+          user: doc.data().user // Assumes user subcollection
+        }));
+
+        // Filter premium users if needed
+        const filtered = selectedFilter === 1 
+          ? commentsData.filter(comment => comment.user?.isPremium) 
+          : commentsData;
+
+        setComments(filtered);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [selectedFilter]);
+
+  return (
+    <View style={styles.container}>
+      {loading ? (
+        <ActivityIndicator size="large" />
+      ) : (
+        <>
+          {/* Sponsored Ad */}
+          {sponsoredBusiness && (
+            <View style={styles.adContainer}>
+              <Text style={styles.adLabel}>Sponsored</Text>
+              <Image source={{ uri: sponsoredBusiness.adBanner }} style={styles.adImage} />
+              <Text style={styles.businessName}>{sponsoredBusiness.name}</Text>
+            </View>
+          )}
+
+          {/* Restroom Stats */}
+          <View style={styles.stats}>
+            <Text style={styles.statText}>🔄 Used {restroom?.usageCount} times this week</Text>
+            <Text style={styles.statText}>🧼 Cleanliness: {restroom?.cleanlinessScore}/5</Text>
+          </View>
+
+          {/* Comment Filters */}
+          <ButtonGroup
+            buttons={filters}
+            selectedIndex={selectedFilter}
+            onPress={(index) => setSelectedFilter(index)}
+            containerStyle={styles.filterGroup}
+          />
+
+          {/* Comments List */}
+          <FlatList
+            data={comments}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <View style={styles.comment}>
+                <View style={styles.userHeader}>
+                  <Text style={styles.userName}>{item.user?.name}</Text>
+                  {item.user?.badges?.map((badge) => (
+                    <Badge key={badge} value={badge} badgeStyle={styles.badge} />
+                  ))}
+                  {item.user?.isPremium && <Badge value="Premium" status="success" />}
+                </View>
+                <Text style={styles.commentText}>{item.text}</Text>
+                <Text style={styles.timestamp}>{item.timestamp?.toDate().toLocaleDateString()}</Text>
+              </View>
+            )}
+          />
+        </>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  adContainer: { backgroundColor: '#e8f4f8', padding: 12, borderRadius: 8, marginBottom: 16 },
+  adLabel: { color: '#1a73e8', fontWeight: 'bold', marginBottom: 8 },
+  adImage: { width: '100%', height: 120, borderRadius: 8, marginBottom: 8 },
+  businessName: { fontWeight: '600', fontSize: 16 },
+  stats: { marginBottom: 20 },
+  statText: { fontSize: 16, marginBottom: 8 },
+  filterGroup: { marginBottom: 16 },
+  comment: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#eee' },
+  userHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  userName: { fontWeight: 'bold' },
+  badge: { backgroundColor: '#4CAF50', marginRight: 4 },
+  commentText: { fontSize: 14, color: '#333' },
+  timestamp: { fontSize: 12, color: '#666', marginTop: 8 },
+});
+
+export default DetailsScreen;

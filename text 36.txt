@@ -1,0 +1,1 @@
+npm install @react-navigation/native @react-navigation/bottom-tabs react-native-vector-icons react-native-maps firebase @react-native-firebase/app @react-native-firebase/auth @react-native-firebase/firestore @react-native-firebase/storage react-native-image-picker

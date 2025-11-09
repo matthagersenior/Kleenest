@@ -1,88 +1,34 @@
-Launching **nationwide immediately** could significantly alter your growth trajectory and financial projections, but it comes with **high risks and resource demands**. Here’s a detailed analysis of the feasibility, adjustments needed, and revised projections:
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@react-native-vector-icons';
+import HomeScreen from './screens/HomeScreen';
+import MapsScreen from './screens/MapsScreen';
+import DetailsScreen from './screens/DetailsScreen';
+import ProfileScreen from './screens/ProfileScreen';
 
----
+const Tab = createBottomTabNavigator();
 
-### **1. Nationwide Launch Feasibility**  
-#### **Pros**:  
-- **Faster Network Effects**: More users → more reviews → more business participation.  
-- **Investor Appeal**: Larger Total Addressable Market (TAM) attracts venture capital.  
-- **Brand Authority**: Position Kleenest as the go-to app for restroom discovery nationally.  
-
-#### **Cons**:  
-- **High Burn Rate**: Marketing, server costs, and support scale exponentially.  
-- **Operational Complexity**: Managing partnerships, ads, and compliance across regions.  
-- **Quality Control**: Ensuring data accuracy/reviews at scale is challenging.  
-
----
-
-### **2. Key Adjustments Needed**  
-#### **Infrastructure**:  
-- **Backend Scaling**: Migrate from Firebase to a hybrid model (Firestore + AWS/GCP) for cost efficiency.  
-- **Content Delivery Network (CDN)**: Use Cloudflare to handle map/data traffic.  
-
-#### **Team**:  
-- **Hire Regional Managers**: For local partnerships (e.g., malls, transit hubs).  
-- **Customer Support**: 24/7 team to handle user/business inquiries.  
-
-#### **Marketing**:  
-- **Geo-Targeted Ads**: Use platforms like TikTok/Google Ads to dominate urban centers.  
-- **Influencer Campaigns**: Partner with travel/family influencers in 10 major cities.  
-
----
-
-### **3. Revised Projections for Nationwide Launch**  
-| **Metric**               | **Original (Phased)** | **Nationwide**         |  
-|---------------------------|-----------------------|-------------------------|  
-| **Year 1 Users**          | 50k                   | 150k–200k               |  
-| **Year 1 Businesses**     | 1,400                 | 3,000–5,000             |  
-| **Revenue Streams**       |                       |                         |  
-| - User Subscriptions      | $5,382 (3% of 50k)    | **$89,700** (3% of 150k @ $2.99/mo) |  
-| - Business Subscriptions  | $33,600 (10% of 1,400) | **$450k** (15% of 3,000 @ $15/mo) |  
-| - QR Kits/Ads             | $7,500                | **$75,000** (5,000 kits @ $15) |  
-| **Total Year 1 Revenue**  | $205k                 | **$614k–$1.2M**         |  
-| **Burn Rate**             | $145k                 | **$500k–$750k**         |  
-
----
-
-### **4. Critical Success Factors**  
-1. **Pre-Launch Hype**:  
-   - Secure **50k waitlist signups** via viral referral campaigns (e.g., “Refer 3 friends for free premium month”).  
-   - Partner with **national chains** (e.g., Starbucks, Target) to pre-load their restrooms into the app.  
-
-2. **Business Onboarding**:  
-   - Offer **free 6-month subscriptions** to first 1,000 businesses in exchange for QR kit placement.  
-   - Use AI tools to automate restroom data collection (e.g., scrape Yelp/Google Maps).  
-
-3. **Technical Scalability**:  
-   - Stress-test backend with **100k+ concurrent users**.  
-   - Implement edge computing for real-time map updates.  
-
----
-
-### **5. Risks & Mitigation**  
-| **Risk**                  | **Mitigation**                                      |  
-|---------------------------|-----------------------------------------------------|  
-| **Server Downtime**        | Use multi-region database replication (Firestore + MySQL). |  
-| **Low User Retention**     | Gamify engagement (e.g., “Weekly Cleanliness Challenges”). |  
-| **High CAC**               | Focus on organic growth via SEO/ASO and partnerships. |  
-
----
-
-### **6. Recommendation: Hybrid Approach**  
-1. **Phase 1**: Launch in **5 cities** (e.g., NYC, LA, Chicago, Houston, Miami) with localized marketing.  
-2. **Phase 2**: Expand to 25 cities by end of Year 1 using seed funding.  
-3. **Phase 3**: Go nationwide in Year 2 after proving unit economics.  
-
-**Revised Hybrid Projections**:  
-- **Year 1 Revenue**: $300k–$500k  
-- **Year 1 Users**: 75k  
-- **Year 1 Businesses**: 2,000  
-
----
-
-### **7. Next Steps**  
-1. **Run a Cost-Benefit Analysis**: Compare CAC for phased vs. nationwide.  
-2. **Secure $500k–$1M Seed Round**: For hiring, marketing, and tech scaling.  
-3. **Beta Test in 2 Cities**: Validate demand before full commitment.  
-
-Would you like help drafting a pitch deck or financial model for investors? 🚀
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          tabBarIcon: ({ focused, color, size }) => {
+            let iconName;
+            if (route.name === 'Home') iconName = focused ? 'home' : 'home-outline';
+            else if (route.name === 'Maps') iconName = focused ? 'map' : 'map-outline';
+            else if (route.name === 'Details') iconName = focused ? 'list' : 'list-outline';
+            else if (route.name === 'Profile') iconName = focused ? 'person' : 'person-outline';
+            return <Ionicons name={iconName} size={size} color={color} />;
+          },
+        })}
+      >
+        <Tab.Screen name="Home" component={HomeScreen} />
+        <Tab.Screen name="Maps" component={MapsScreen} />
+        <Tab.Screen name="Details" component={DetailsScreen} />
+        <Tab.Screen name="Profile" component={ProfileScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}

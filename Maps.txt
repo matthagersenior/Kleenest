@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ActivityIndicator, Button } from 'react-native';
 import MapView, { Marker, Callout, Polygon } from 'react-native-maps';
+import MapViewDirections from 'react-native-maps-directions';
 import { BarCodeScanner } from 'expo-camera';
 import { Badge } from 'react-native-elements';
-import { db } from '../firebaseConfig';
+import { db, auth } from '../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
 import { GeoFirestore } from 'geofirestore';
 
@@ -13,7 +14,9 @@ const MapsScreen = () => {
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [filter, setFilter] = useState('All');
+  const [selectedDestination, setSelectedDestination] = useState(null);
   const navigation = useNavigation();
+  const user = auth.currentUser;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -120,6 +123,13 @@ const MapsScreen = () => {
                     {business.isPremium && <Badge value="Sponsored" status="success" />}
                     {business.qrCodeUrl && <Badge value="QR-Certified" status="primary" />}
                     <Text>🚻 Amenities: {business.amenities?.join(', ')}</Text>
+                    {user?.isPremium && (
+                      <Button
+                        title="Get Directions"
+                        onPress={() => setSelectedDestination({ latitude: business.lat, longitude: business.lng })}
+                        color="#007bff"
+                      />
+                    )}
                   </View>
                 </Callout>
               </Marker>
@@ -133,6 +143,15 @@ const MapsScreen = () => {
                 strokeWidth={1}
               />
             ))}
+            {selectedDestination && user?.isPremium && (
+              <MapViewDirections
+                origin={{ latitude: 38.6270, longitude: -90.1994 }}
+                destination={selectedDestination}
+                apikey="YOUR_GOOGLE_MAPS_API_KEY"
+                strokeWidth={3}
+                strokeColor="#007bff"
+              />
+            )}
           </MapView>
           <Button title="Scan QR" onPress={() => setScanning(true)} color="#007bff" />
         </>

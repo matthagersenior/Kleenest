@@ -1,0 +1,2 @@
+// In App.tsx navigation setup
+<Tab.Screen name="BusinessDashboard" component={BusinessDashboardScreen} />

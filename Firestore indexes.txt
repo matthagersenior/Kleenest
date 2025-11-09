@@ -1,4 +1,3 @@
-// firestore.indexes.json
 {
   "fieldOverrides": [
     {
@@ -7,8 +6,48 @@
       "indexes": [{ "order": "DESCENDING" }]
     },
     {
+      "collectionGroup": "comments",
+      "fieldPath": "rating",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
       "collectionGroup": "qrScans",
       "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "qrScans",
+      "fieldPath": "location",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "businesses",
+      "fieldPath": "lat",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "businesses",
+      "fieldPath": "lng",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "geoFences",
+      "fieldPaths": ["center.latitude", "center.longitude", "radius"],
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "geoEntries",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "stalls",
+      "fieldPath": "isOpen",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "stalls",
+      "fieldPath": "lastServiced",
       "indexes": [{ "order": "DESCENDING" }]
     }
   ]

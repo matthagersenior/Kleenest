@@ -1,0 +1,5 @@
+App
+├── HomeScreen        # Featured businesses
+├── MapsScreen        # Interactive map + filters
+├── DetailsScreen     # Business details + reviews
+└── ProfileScreen     # User profile + gamification

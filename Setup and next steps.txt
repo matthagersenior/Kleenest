@@ -1,0 +1,49 @@
+•  Notes: Generates mock data for 1,000 users, 100 businesses/restrooms, stalls, comments, QR scans, and geo-fences. Includes placeId for Maps SEO and qrStickerUrl for QR kits. Run with node seedData.js.
+Key Changes and Features
+Drawing on our past conversations where you requested mock data, complete code, and features like comment ratings and geo-fencing UI, here’s how the app reflects those enhancements:
+•  Five Tabs: Home (ads, activity, services), Map (geo-fences, navigation), Details (ratings, QR stickers), Profile (dropdown, gamification), Business Dashboard (analytics, stall status).
+•  New Features: Turn-by-turn navigation (MapsScreen), stall status toggles (BusinessDashboard), comment ratings (DetailsScreen), ad editing (AdEditorScreen), carousel ads (HomeScreen), and preferred style dropdown (ProfileScreen).
+•  Monetization: Supports $2.99/month user subscriptions (ad-free, premium features), $25/month business subscriptions, $100 QR kit fees, and AdMob-compatible ads, targeting $1.65M B2C, $850K B2B, $75K ads, $70K data licensing, $50K QR kits Year 2.
+•  SEO/Partnerships: placeId in businesses supports Google/Apple Maps integration. Partnerships with tourism boards are planned for Q1 2026 (non-code, $3K budget).
+•  Investor Appeal: Geo-fencing, QR stickers, and polished UI strengthen the $12.12M buyout case, as discussed for your $150K funding goal.
+App Layout
+•  Home: Carousel ads, recent scans, nearby services, user status (points, badges).
+•  Map: Geo-fence overlays, QR scanning, turn-by-turn navigation (premium).
+•  Details: QR scanning, comment ratings, photo uploads, QR sticker display.
+•  Profile: Info updates, gamification, preferred style dropdown, preferred locations (premium).
+•  Business Dashboard: Analytics, stall status, ad editing link.
+•  Ad Editor: Manage ad banner and text.
+Setup Instructions
+1.  Initialize Project:
+	•  Create a new Expo project: npx create-expo-app kleenest.
+	•  Replace files with the above code.
+	•  Run npm install to install dependencies.
+2.  Firebase Setup:
+	•  Create a Firebase project, enable Firestore and Authentication.
+	•  Update firebaseConfig.js with your credentials.
+	•  Deploy Firestore indexes: firebase deploy --only firestore:indexes.
+3.  Seed Data:
+	•  Run node seedData.js to populate Firestore.
+4.  Test:
+	•  Start the app: npm start.
+	•  Test on a device/emulator, simulating 500 QR scans and geo-fence entries.
+5.  Maps API:
+	•  Add your Google Maps API key to MapsScreen.js for navigation.
+Non-Code Notes (SEO and Partnerships)
+•  SEO:
+	•  Register businesses with Google Maps Platform APIs and Apple Maps Connect using placeId.
+	•  Optimize for “clean restroom near me” ($2K, Q4 2025).
+•  Partnerships:
+	•  Draft MOUs with St. Louis tourism boards and parks, offering free QR kits for 50 beta partners ($3K, Q1 2026).
+Timeline and Budget
+•  Q4 2025: Finalize UI polish, SEO ($7K). Launch $150K crowdfunding.
+•  Q1 2026: Test all features, partnerships ($7K). Pitch VCs.
+•  Q2 2026: Deploy remaining integrations ($3K). Prep beta.
+•  Q3 2026: Launch St. Louis beta (100 businesses, 18K users).
+•  Total Budget: $70K ($17K added for new features).
+Next Steps
+•  Test: Run the app with mock data, focusing on navigation, ratings, and stall status.
+•  Image Request: Want a QR sticker or Maps SEO mockup? I can generate one.
+•  Funding Prep: Update your pitch deck with the new features for Q4 2025 crowdfunding.
+•  File Backup: Save this code in a Git repository or ZIP file (I can provide instructions if needed).
+This is the complete Kleenest app as of April 21, 2025, ready for your beta and investor pitches. It’s a robust foundation—those QR stickers and geo-fences are standout features! What do you want to dive into next?

@@ -1,123 +1,70 @@
-Okay, I can format the St. Louis and Chicago projections for easy saving. I'll present them in a structured table format that you can copy and paste into a spreadsheet or document.
-I. St. Louis Projections
-A. Conservative
-| Metric | Value |
-|---|---|
-| Population | 300,000 (City) |
-| Target Segment - Urban Commuters | 35% |
-| Target Segment - Travelers | 8% |
-| Target Segment - Parents | 25% |
-| App Adoption - Urban Commuters | 20% |
-| App Adoption - Travelers | 25% |
-| App Adoption - Parents | 35% |
-| Freemium Users - Commuters | 21,000 |
-| Freemium Users - Travelers | 6,000 |
-| Freemium Users - Parents | 26,250 |
-| Total Freemium Users | 53,250 |
-| Premium Conversion - Commuters | 3% |
-| Premium Conversion - Travelers | 8% |
-| Premium Conversion - Parents | 12% |
-| Premium Users - Commuters | 630 |
-| Premium Users - Travelers | 480 |
-| Premium Users - Parents | 3,150 |
-| Total Premium Users | 4,260 |
-| Relevant Businesses | 2,500 |
-| Business Subscription Rate | 15% |
-| Business Subscribers | 375 |
-| Ad ARPU (Monthly) | $0.10 |
-| User Subscription Revenue | $152,491 |
-| Business Subscription Revenue | $90,000 |
-| Ad Revenue | $63,900 |
-| Total Revenue | $306,481 |
-B. Aggressive
-| Metric | Value |
-|---|---|
-| Population | 300,000 (City) |
-| Target Segment - Urban Commuters | 40% |
-| Target Segment - Travelers | 12% |
-| Target Segment - Parents | 30% |
-| App Adoption - Urban Commuters | 35% |
-| App Adoption - Travelers | 45% |
-| App Adoption - Parents | 50% |
-| Freemium Users - Commuters | 42,000 |
-| Freemium Users - Travelers | 16,200 |
-| Freemium Users - Parents | 45,000 |
-| Total Freemium Users | 103,200 |
-| Premium Conversion - Commuters | 8% |
-| Premium Conversion - Travelers | 15% |
-| Premium Conversion - Parents | 20% |
-| Premium Users - Commuters | 3,360 |
-| Premium Users - Travelers | 2,430 |
-| Premium Users - Parents | 9,000 |
-| Total Premium Users | 14,790 |
-| Relevant Businesses | 3,000 |
-| Business Subscription Rate | 30% |
-| Business Subscribers | 900 |
-| Ad ARPU (Monthly) | $0.20 |
-| User Subscription Revenue | $529,963 |
-| Business Subscription Revenue | $216,000 |
-| Ad Revenue | $247,680 |
-| Total Revenue | $993,643 |
-II. Chicago Projections
-A. Conservative
-| Metric | Value |
-|---|---|
-| Population | 2,700,000 (City) |
-| Target Segment - Urban Commuters | 55% |
-| Target Segment - Travelers | 15% |
-| Target Segment - Parents | 20% |
-| App Adoption - Urban Commuters | 25% |
-| App Adoption - Travelers | 30% |
-| App Adoption - Parents | 35% |
-| Freemium Users - Commuters | 371,250 |
-| Freemium Users - Travelers | 121,500 |
-| Freemium Users - Parents | 189,000 |
-| Total Freemium Users | 681,750 |
-| Premium Conversion - Commuters | 5% |
-| Premium Conversion - Travelers | 10% |
-| Premium Conversion - Parents | 15% |
-| Premium Users - Commuters | 18,563 |
-| Premium Users - Travelers | 12,150 |
-| Premium Users - Parents | 28,350 |
-| Total Premium Users | 59,063 |
-| Relevant Businesses | 25,000 |
-| Business Subscription Rate | 20% |
-| Business Subscribers | 5,000 |
-| Ad ARPU (Monthly) | $0.15 |
-| User Subscription Revenue | $2,118,469 |
-| Business Subscription Revenue | $1,200,000 |
-| Ad Revenue | $1,227,150 |
-| Total Revenue | $4,545,669 |
-B. Aggressive
-| Metric | Value |
-|---|---|
-| Population | 2,700,000 (City) |
-| Target Segment - Urban Commuters | 60% |
-| Target Segment - Travelers | 25% |
-| Target Segment - Parents | 30% |
-| App Adoption - Urban Commuters | 40% |
-| App Adoption - Travelers | 55% |
-| App Adoption - Parents | 50% |
-| Freemium Users - Commuters | 648,000 |
-| Freemium Users - Travelers | 371,250 |
-| Freemium Users - Parents | 405,000 |
-| Total Freemium Users | 1,424,250 |
-| Premium Conversion - Commuters | 10% |
-| Premium Conversion - Travelers | 18% |
-| Premium Conversion - Parents | 22% |
-| Premium Users - Commuters | 64,800 |
-| Premium Users - Travelers | 66,825 |
-| Premium Users - Parents | 89,100 |
-| Total Premium Users | 220,725 |
-| Relevant Businesses | 30,000 |
-| Business Subscription Rate | 35% |
-| Business Subscribers | 10,500 |
-| Ad ARPU (Monthly) | $0.25 |
-| User Subscription Revenue | $7,927,821 |
-| Business Subscription Revenue | $2,520,000 |
-| Ad Revenue | $4,272,750 |
-| Total Revenue | $14,710,571 |
-How to Save:
- * Copy the table you want.
- * Paste it into your preferred program (spreadsheet, document, etc.).
- * Adjust formatting as needed.
+import React, { useState, useEffect } from 'react';
+import { View, Button, TextInput, StyleSheet } from 'react-native';
+import { getAuth, onAuthStateChanged, updateProfile } from 'firebase/auth';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import { firebase } from '../firebaseConfig';
+
+const ProfileScreen = () => {
+  const [user, setUser] = useState(null);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const auth = getAuth();
+  const db = getFirestore();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setUser(user);
+        setName(user.displayName || '');
+        setEmail(user.email || '');
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleSave = async () => {
+    try {
+      await updateProfile(user, { displayName: name });
+      await setDoc(doc(db, 'users', user.uid), {
+        name,
+        email,
+        achievements: [],
+        points: 0,
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      {user ? (
+        <>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Name"
+            style={styles.input}
+          />
+          <TextInput
+            value={email}
+            onChangeText={setEmail}
+            placeholder="Email"
+            style={styles.input}
+            editable={false}
+          />
+          <Button title="Save Profile" onPress={handleSave} />
+        </>
+      ) : (
+        <Button title="Log In" onPress={() => {}} />
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: 16 },
+  input: { borderWidth: 1, borderColor: '#ccc', padding: 8, marginVertical: 10 },
+});
+
+export default ProfileScreen;

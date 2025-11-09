@@ -1,0 +1,54 @@
+import React, { useState, useEffect } from 'react';
+import { View, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { ThemedText, ThemedView } from '@/components';
+import { doc, getFirestore, collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+
+const HomeScreen = () => {
+  const [featuredBusinesses, setFeaturedBusinesses] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const q = query(
+      collection(getFirestore(), 'businesses'),
+      orderBy('rating', 'desc'),
+      orderBy('usageCount', 'desc'),
+      where('isSponsored', '==', true),
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setFeaturedBusinesses(data);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  return (
+    <ThemedView style={styles.container}>
+      <ThemedText type="title">Featured Restrooms</ThemedText>
+      
+      {loading ? (
+        <ActivityIndicator size="large" />
+      ) : (
+        <FlatList
+          data={featuredBusinesses}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <ThemedView style={styles.card}>
+              <ThemedText type="subtitle">{item.name}</ThemedText>
+              <ThemedText>⭐ {item.rating} | 🚻 Used {item.usageCount} times</ThemedText>
+            </ThemedView>
+          )}
+        />
+      )}
+    </ThemedView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  card: { padding: 16, marginVertical: 8, borderRadius: 8 },
+});
+
+export default HomeScreen;

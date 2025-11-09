@@ -7,10 +7,13 @@ import {
   Image,
   ActivityIndicator,
   Button,
+  TextInput,
 } from 'react-native';
 import { Badge, ButtonGroup } from 'react-native-elements';
+import { Rating } from 'react-native-ratings';
 import { BarCodeScanner } from 'expo-camera';
-import { db } from '../firebaseConfig';
+import * as ImagePicker from 'expo-image-picker';
+import { db, auth } from '../firebaseConfig';
 import { useNavigation } from '@react-navigation/native';
 
 const DetailsScreen = ({ route }) => {
@@ -20,8 +23,11 @@ const DetailsScreen = ({ route }) => {
   const [selectedFilter, setSelectedFilter] = useState(0);
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
+  const [editingComment, setEditingComment] = useState(null);
+  const [photo, setPhoto] = useState(null);
   const navigation = useNavigation();
   const { id } = route.params;
+  const user = auth.currentUser;
 
   const filters = ['All', 'Premium Users', 'Most Recent'];
 
@@ -45,14 +51,17 @@ const DetailsScreen = ({ route }) => {
           .orderBy(selectedFilter === 2 ? 'timestamp' : 'user.rank', 'desc')
           .limit(20)
           .get();
+
         const commentsData = commentsSnap.docs.map(doc => ({
           id: doc.id,
           ...doc.data(),
           user: doc.data().user,
         }));
+
         const filtered = selectedFilter === 1
           ? commentsData.filter(comment => comment.user?.isPremium)
           : commentsData;
+
         setComments(filtered);
       } catch (error) {
         console.error('Error fetching details:', error);
@@ -68,7 +77,29 @@ const DetailsScreen = ({ route }) => {
     navigation.navigate('Details', { id: data.split('/').pop() });
   };
 
-  if (loading) return <ActivityIndicator style={styles.loading} />;
+  const handlePhotoUpload = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status === 'granted') {
+      const result = await ImagePicker.launchImageLibraryAsync();
+      if (!result.canceled) {
+        setPhoto(result.assets[0].uri);
+        // TODO: Upload to Firebase Storage
+      }
+    }
+  };
+
+  const handleEditComment = async (commentId, newText, newRating) => {
+    if (user?.isPremium) {
+      await db.collection('restrooms').doc(id).collection('comments').doc(commentId).update({
+        text: newText,
+        rating: newRating,
+        timestamp: new Date(),
+      });
+      setEditingComment(null);
+    }
+  };
+
+  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
 
   return (
     <View style={styles.container}>
@@ -79,7 +110,7 @@ const DetailsScreen = ({ route }) => {
         />
       ) : (
         <>
-          {sponsoredBusiness && (
+          {sponsoredBusiness && !user?.isPremium && (
             <View style={styles.adContainer}>
               <Text style={styles.adLabel}>Sponsored</Text>
               <Image
@@ -89,6 +120,7 @@ const DetailsScreen = ({ route }) => {
               <Text style={styles.businessName}>{sponsoredBusiness.name}</Text>
             </View>
           )}
+
           <View style={styles.stats}>
             <Text style={styles.statText}>
               🔄 Used {restroom?.usageCount} times this week
@@ -97,20 +129,37 @@ const DetailsScreen = ({ route }) => {
               🧼 Cleanliness: {restroom?.cleanlinessScore}/5
             </Text>
             {restroom?.qrCodeUrl && (
-              <Text style={styles.statText}>✅ QR-Certified</Text>
+              <>
+                <Text style={styles.statText}>✅ QR-Certified</Text>
+                <Image
+                  source={{ uri: restroom.qrStickerUrl }}
+                  style={styles.qrSticker}
+                />
+              </>
             )}
           </View>
+
           <Button
             title="Scan QR Code"
             onPress={() => setScanning(true)}
             color="#007bff"
           />
+
+          {user?.isPremium && (
+            <Button
+              title="Upload Photo"
+              onPress={handlePhotoUpload}
+              color="#007bff"
+            />
+          )}
+
           <ButtonGroup
             buttons={filters}
             selectedIndex={selectedFilter}
             onPress={setSelectedFilter}
             containerStyle={styles.filterGroup}
           />
+
           <FlatList
             data={comments}
             keyExtractor={item => item.id}
@@ -129,7 +178,37 @@ const DetailsScreen = ({ route }) => {
                     <Badge value="Premium" status="success" />
                   )}
                 </View>
-                <Text style={styles.commentText}>{item.text}</Text>
+                {editingComment === item.id ? (
+                  <>
+                    <TextInput
+                      value={item.text}
+                      onChangeText={text => handleEditComment(item.id, text, item.rating)}
+                      style={styles.input}
+                    />
+                    <Rating
+                      startingValue={item.rating}
+                      onFinishRating={rating => handleEditComment(item.id, item.text, rating)}
+                      style={styles.rating}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.commentText}>{item.text}</Text>
+                    <Rating
+                      startingValue={item.rating}
+                      readonly
+                      style={styles.rating}
+                      imageSize={20}
+                    />
+                    {user?.isPremium && (
+                      <Button
+                        title="Edit"
+                        onPress={() => setEditingComment(item.id)}
+                        color="#007bff"
+                      />
+                    )}
+                  </>
+                )}
                 <Text style={styles.timestamp}>
                   {item.timestamp?.toDate().toLocaleDateString()}
                 </Text>
@@ -156,13 +235,21 @@ const styles = StyleSheet.create({
   businessName: { fontWeight: '600', fontSize: 16 },
   stats: { marginBottom: 20 },
   statText: { fontSize: 16, marginBottom: 8 },
+  qrSticker: { width: 100, height: 100, marginTop: 8 },
   filterGroup: { marginBottom: 16 },
   comment: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#eee' },
-  userHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  userHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
   userName: { fontWeight: 'bold' },
   badge: { backgroundColor: '#4CAF50', marginRight: 4 },
   commentText: { fontSize: 14, color: '#333' },
   timestamp: { fontSize: 12, color: '#666', marginTop: 8 },
+  input: { borderWidth: 1, borderColor: '#ddd', padding: 8, marginBottom: 8 },
+  rating: { marginVertical: 8 },
 });
 
 export default DetailsScreen;

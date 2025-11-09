@@ -1,0 +1,17 @@
+export const getRouteDirections = async (
+  origin: { latitude: number; longitude: number },
+  destination: { latitude: number; longitude: number },
+  userIsPremium: boolean
+) => {
+  if (userIsPremium) {
+    // Use premium routing (Google Directions API)
+    return fetch(
+      `https://maps.googleapis.com/maps/api/directions/json?origin=${origin.latitude},${origin.longitude}&destination=${destination.latitude},${destination.longitude}&key=YOUR_API_KEY`
+    );
+  } else {
+    // Use free routing (OSRM)
+    return fetch(
+      `https://router.project-osrm.org/route/v1/driving/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}?overview=full`
+    );
+  }
+};

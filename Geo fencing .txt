@@ -1,0 +1,63 @@
+import { db } from '../firebaseConfig';
+import * as Location from 'expo-location';
+import * as Notifications from 'expo-notifications';
+
+const checkGeoFences = async (userId, geoFences = []) => {
+  try {
+    const { coords } = await Location.getCurrentPositionAsync({});
+    const userLocation = { latitude: coords.latitude, longitude: coords.longitude };
+
+    if (geoFences.length === 0) {
+      const geoFencesSnap = await db.collection('geoFences').get();
+      geoFences = geoFencesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    }
+
+    for (const fence of geoFences) {
+      const distance = getDistance(
+        userLocation,
+        { latitude: fence.center.latitude, longitude: fence.center.longitude }
+      );
+
+      if (distance <= fence.radius * 1000) {
+        if (fence.type === 'notification') {
+          await sendNotification(fence.message || `Entered ${fence.name}!`);
+        } else if (fence.type === 'analytics') {
+          await db
+            .collection('businesses')
+            .doc(fence.businessId)
+            .collection('geoEntries')
+            .add({
+              userId,
+              timestamp: new Date(),
+              location: new firebase.firestore.GeoPoint(userLocation.latitude, userLocation.longitude),
+            });
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error checking geo-fences:', error);
+  }
+};
+
+const getDistance = (point1, point2) => {
+  const R = 6371e3;
+  const φ1 = (point1.latitude * Math.PI) / 180;
+  const φ2 = (point2.latitude * Math.PI) / 180;
+  const Δφ = ((point2.latitude - point1.latitude) * Math.PI) / 180;
+  const Δλ = ((point2.longitude - point1.longitude) * Math.PI) / 180;
+
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+};
+
+const sendNotification = async (message) => {
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Kleenest Alert', body: message },
+    trigger: null,
+  });
+};
+
+export { checkGeoFences };

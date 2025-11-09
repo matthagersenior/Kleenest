@@ -1,0 +1,158 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  ScrollView,
+  Button,
+} from 'react-native';
+import { LineChart } from 'react-native-chart-kit';
+import { Dimensions } from 'react-native';
+import { db, auth } from '../firebaseConfig';
+import { useNavigation } from '@react-navigation/native';
+
+const BusinessDashboard = () => {
+  const [business, setBusiness] = useState(null);
+  const [scans, setScans] = useState([]);
+  const [stallStatus, setStallStatus] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const user = auth.currentUser;
+        if (!user) throw new Error('No user logged in');
+        const businessDoc = await db
+          .collection('businesses')
+          .where('ownerId', '==', user.uid)
+          .limit(1)
+          .get();
+        if (!businessDoc.empty) {
+          const businessId = businessDoc.docs[0].id;
+          setBusiness({ id: businessId, ...businessDoc.docs[0].data() });
+
+          const scansSnap = await db
+            .collection('businesses')
+            .doc(businessId)
+            .collection('qrScans')
+            .orderBy('timestamp', 'desc')
+            .limit(24)
+            .get();
+          setScans(scansSnap.docs.map(doc => doc.data()));
+
+          const stallsSnap = await db
+            .collection('businesses')
+            .doc(businessId)
+            .collection('stalls')
+            .get();
+          setStallStatus(stallsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        }
+      } catch (error) {
+        console.error('Error fetching dashboard:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const toggleStallStatus = async (stallId, currentStatus) => {
+    try {
+      await db
+        .collection('businesses')
+        .doc(business.id)
+        .collection('stalls')
+        .doc(stallId)
+        .update({
+          isOpen: !currentStatus,
+          lastServiced: new Date(),
+        });
+      setStallStatus(stallStatus.map(stall =>
+        stall.id === stallId ? { ...stall, isOpen: !currentStatus, lastServiced: new Date() } : stall
+      ));
+    } catch (error) {
+      console.error('Error updating stall status:', error);
+    }
+  };
+
+  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
+
+  const scanCounts = Array(24).fill(0);
+  scans.forEach(scan => {
+    const hour = scan.timestamp.toDate().getHours();
+    scanCounts[hour]++;
+  });
+
+  const chartData = {
+    labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+    datasets: [{ data: scanCounts }],
+  };
+
+  return (
+    <ScrollView style={styles.container}>
+      {business ? (
+        <>
+          <Text style={styles.title}>{business.name} Dashboard</Text>
+          <View style={styles.stats}>
+            <Text style={styles.stat}>📷 Total QR Scans: {scans.length}</Text>
+            <Text style={styles.stat}>⭐ Average Rating: {business.rating || 'N/A'}</Text>
+            <Text style={styles.stat}>🧼 Cleanliness: {business.cleanlinessScore || 'N/A'}/5</Text>
+          </View>
+          <Button
+            title="Edit Ad"
+            onPress={() => navigation.navigate('AdEditor', { businessId: business.id })}
+            color="#007bff"
+          />
+          <Text style={styles.sectionTitle}>QR Scan Analytics (Last 24 Hours)</Text>
+          <LineChart
+            data={chartData}
+            width={Dimensions.get('window').width - 32}
+            height={220}
+            yAxisLabel=""
+            yAxisSuffix=" scans"
+            chartConfig={{
+              backgroundColor: '#e8f4f8',
+              backgroundGradientFrom: '#e8f4f8',
+              backgroundGradientTo: '#e8f4f8',
+              decimalPlaces: 0,
+              color: (opacity = 1) => `rgba(0, 123, 255, ${opacity})`,
+              labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+            }}
+            bezier
+            style={styles.chart}
+          />
+          <Text style={styles.sectionTitle}>Stall Status</Text>
+          {stallStatus.map(stall => (
+            <View key={stall.id} style={styles.stall}>
+              <Text>Stall {stall.id}: {stall.isOpen ? 'Open' : 'Closed'}</Text>
+              <Text>Last Serviced: {stall.lastServiced.toDate().toLocaleDateString()}</Text>
+              <Button
+                title={stall.isOpen ? 'Close Stall' : 'Open Stall'}
+                onPress={() => toggleStallStatus(stall.id, stall.isOpen)}
+                color="#007bff"
+              />
+            </View>
+          ))}
+        </>
+      ) : (
+        <Text style={styles.error}>No business profile found.</Text>
+      )}
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  loading: { flex: 1, justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
+  stats: { marginBottom: 20 },
+  stat: { fontSize: 16, marginBottom: 8 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 10 },
+  chart: { marginVertical: 8, borderRadius: 8 },
+  stall: { marginBottom: 16 },
+  error: { fontSize: 16, color: '#666', textAlign: 'center' },
+});
+
+export default BusinessDashboard;

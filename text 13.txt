@@ -1,3 +1,1 @@
-Do you want additional collections (e.g., comments, ratings)?
-•  Should I provide a full seeding script or more geo-fencing code (e.g., notification UI)?
-•  Would you like to refine any structure (e.g., add fields to geoFences) or focus on another feature?
+npm install react-native-elements react-native-vector-icons react-native-safe-area-context

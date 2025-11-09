@@ -1,0 +1,54 @@
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import HomeScreen from './src/screens/HomeScreen';
+import MapsScreen from './src/screens/MapsScreen';
+import DetailsScreen from './src/screens/DetailsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import BusinessDashboard from './src/screens/BusinessDashboard';
+import AdEditorScreen from './src/screens/AdEditorScreen';
+import * as Location from 'expo-location';
+import * as TaskManager from 'expo-task-manager';
+import * as Notifications from 'expo-notifications';
+import { useEffect } from 'react';
+import { auth } from './src/firebaseConfig';
+import { checkGeoFences } from './src/utils/geoFencing';
+
+const Stack = createStackNavigator();
+
+export default function App() {
+  useEffect(() => {
+    (async () => {
+      const locStatus = await Location.requestForegroundPermissionsAsync();
+      const bgStatus = await Location.requestBackgroundPermissionsAsync();
+      const notifStatus = await Notifications.requestPermissionsAsync();
+      if (locStatus.status === 'granted' && bgStatus.status === 'granted' && notifStatus.status === 'granted') {
+        await Location.startLocationUpdatesAsync('geoFenceTask', {
+          accuracy: Location.Accuracy.High,
+          distanceInterval: 10,
+          timeInterval: 5000,
+        });
+      } else {
+        console.error('Permissions denied');
+      }
+    })();
+  }, []);
+
+  TaskManager.defineTask('geoFenceTask', ({ data: { locations } }) => {
+    if (auth.currentUser) {
+      checkGeoFences(auth.currentUser.uid);
+    }
+  });
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: true }}>
+        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Kleenest Home' }} />
+        <Stack.Screen name="Maps" component={MapsScreen} options={{ title: 'Kleenest Map with Zones' }} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+        <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="BusinessDashboard" component={BusinessDashboard} />
+        <Stack.Screen name="AdEditor" component={AdEditorScreen} options={{ title: 'Edit Ad' }} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}

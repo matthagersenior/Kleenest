@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Kleenest to access your location for better restroom discovery"
+        }
+      ]
+    ]
+  }
+}

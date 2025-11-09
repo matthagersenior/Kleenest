@@ -1,0 +1,10 @@
+graph TD
+  A[MapsScreen] --> B[Firebase Firestore]
+  A --> C[Firebase Storage]
+  A --> D[Authentication]
+  A --> E[react-native-maps]
+  A --> F[react-native-image-picker]
+  B --> G[Businesses Collection]
+  B --> H[Users Collection]
+  C --> I[Storage Bucket]
+  D --> J[Auth Context]
