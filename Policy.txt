@@ -1,0 +1,11 @@
+// src/components/PrivacyPolicy.js
+import React from 'react';
+
+const PrivacyPolicy = () => (
+  <div style={{ padding: '20px', fontFamily: 'Montserrat, sans-serif' }}>
+    <h2>Privacy Policy</h2>
+    <p>We collect location data to show nearby restrooms, which is only used to improve your experience. User ratings and feedback are anonymized and shared with businesses to help them improve hygiene. Payment information is securely processed via Stripe and not stored on our servers. For more details, contact us at privacy@kleenest.com.</p>
+  </div>
+);
+
+export default PrivacyPolicy;

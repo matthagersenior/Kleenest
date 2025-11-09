@@ -1,0 +1,4 @@
+const scans = await db.collection('businesses')
+  .doc(businessId)
+  .collection('qrScans')
+  .get();

@@ -1,0 +1,26 @@
+const handleQrScan = async (businessId = 'abc123', promotionPoints = bonusPoints) => {
+  const newPoints = points + 15 + promotionPoints; // Add standard 15 points + promotion bonus
+  // ...
+  await db
+    .collection('businesses')
+    .doc(businessId)
+    .collection('qrScans')
+    .doc(scanId)
+    .set({
+      // ...
+      bonusPoints: promotionPoints || 0,
+    });
+  // Mark geo-fence trigger as converted
+  const triggerSnap = await db
+    .collection('businesses')
+    .doc(businessId)
+    .collection('geoFenceTriggers')
+    .where('userId', '==', user.uid)
+    .orderBy('timestamp', 'desc')
+    .limit(1)
+    .get();
+  if (!triggerSnap.empty) {
+    await triggerSnap.docs[0].ref.update({ convertedToScan: true });
+  }
+  setBonusPoints(0); // Reset bonus points
+};

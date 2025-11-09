@@ -1,0 +1,17 @@
+{
+  "id": String, // UUID or Firestore doc ID
+  "name": String, // Business name (e.g., "Joe's Cafe")
+  "ownerId": String, // User ID of owner
+  "lat": Number, // Latitude (e.g., 38.6270 for St. Louis)
+  "lng": Number, // Longitude (e.g., -90.1994)
+  "address": String, // Full address
+  "rating": Number, // Average rating (0–5)
+  "cleanlinessScore": Number, // QR-verified score (0–5)
+  "amenities": Array<String>, // ["accessible", "baby-changing", "wifi"]
+  "isPremium": Boolean, // True for $15–$30/month subscribers
+  "qrCodeUrl": String, // Firebase Dynamic Link (e.g., "kleen.est/biz/abc123")
+  "adBanner": String, // URL for sponsored ad image
+  "subscriptionTier": String, // "basic" (free), "premium" ($15), "enterprise" ($30)
+  "createdAt": Timestamp, // Creation date
+  "updatedAt": Timestamp // Last update
+}

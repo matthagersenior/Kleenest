@@ -1,0 +1,2 @@
+Subcollection: /businesses/{businessId}/qrScans (see below).
+Example Data (for 100 businesses in St. Louis):

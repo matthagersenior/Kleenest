@@ -1,0 +1,15 @@
+// firestore.indexes.json
+{
+  "fieldOverrides": [
+    {
+      "collectionGroup": "comments",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "qrScans",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    }
+  ]
+}

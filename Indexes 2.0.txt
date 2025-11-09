@@ -1,0 +1,30 @@
+// firestore.indexes.json
+{
+  "fieldOverrides": [
+    {
+      "collectionGroup": "comments",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "qrScans",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "qrScans",
+      "fieldPath": "location",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "businesses",
+      "fieldPath": "lat",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "businesses",
+      "fieldPath": "lng",
+      "indexes": [{ "order": "ASCENDING" }]
+    }
+  ]
+}

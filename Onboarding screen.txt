@@ -1,0 +1,132 @@
+// src/screens/OnboardingScreen.js
+import React, { useState } from 'react';
+import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { StripeProvider } from '@stripe/stripe-react-native';
+import PaymentForm from '../components/PaymentForm';
+import { db, auth } from '../firebaseConfig';
+import { globalStyles } from '../styles';
+
+const OnboardingScreen = ({ navigation }) => {
+  const [step, setStep] = useState(1);
+  const [businessData, setBusinessData] = useState({
+    name: '',
+    email: '',
+    address: '',
+    lat: 38.6270,
+    lng: -90.1994,
+  });
+  const [subscription, setSubscription] = useState('free');
+  const [purchasedQRKit, setPurchasedQRKit] = useState(false);
+
+  const handleNext = async () => {
+    if (step === 1) {
+      if (!businessData.name || !businessData.email || !businessData.address) {
+        Alert.alert('Error', 'Please fill in all fields');
+        return;
+      }
+      setStep(2);
+    } else if (step === 2 && purchasedQRKit) {
+      setStep(3);
+    } else if (step === 3) {
+      try {
+        const businessId = `biz${Date.now()}`;
+        await db.collection('businesses').doc(businessId).set({
+          ...businessData,
+          ownerId: auth.currentUser.uid,
+          subscription: {
+            status: subscription,
+            stripeCustomerId: null,
+            stripeSubscriptionId: null,
+            discount: { active: subscription === 'premium', amount: 0.2, expiresAt: '2027-03-31T23:59:59Z' }
+          },
+          purchases: purchasedQRKit ? [{
+            item: 'QR Kit',
+            amount: 100,
+            stripePaymentId: `pi_${Date.now()}`,
+            timestamp: new Date().toISOString()
+          }] : [],
+          qrCodeUrl: purchasedQRKit ? `kleen.est/biz/${businessId}` : null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+        Alert.alert('Success', 'Business onboarded successfully!');
+        navigation.navigate('BusinessDashboard');
+      } catch (error) {
+        Alert.alert('Error', error.message);
+      }
+    }
+  };
+
+  return (
+    <StripeProvider publishableKey="pk_test_YOUR_STRIPE_PUBLISHABLE_KEY">
+      <View style={styles.container}>
+        <Text style={[globalStyles.title, styles.title]}>Business Onboarding - Step {step}/3</Text>
+        {step === 1 && (
+          <View>
+            <TextInput
+              style={styles.input}
+              placeholder="Business Name"
+              value={businessData.name}
+              onChangeText={(text) => setBusinessData({ ...businessData, name: text })}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Email"
+              value={businessData.email}
+              onChangeText={(text) => setBusinessData({ ...businessData, email: text })}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Address"
+              value={businessData.address}
+              onChangeText={(text) => setBusinessData({ ...businessData, address: text })}
+            />
+            <Button title="Next" onPress={handleNext} color="#007bff" />
+          </View>
+        )}
+        {step === 2 && (
+          <View>
+            <Text style={styles.subtitle}>Purchase QR Kit ($100)</Text>
+            <PaymentForm
+              businessId={`temp_${Date.now()}`}
+              item="qr-kit"
+              onSuccess={() => setPurchasedQRKit(true)}
+            />
+            <Button title="Next" onPress={handleNext} disabled={!purchasedQRKit} color="#007bff" />
+          </View>
+        )}
+        {step === 3 && (
+          <View>
+            <Text style={styles.subtitle}>Choose Subscription</Text>
+            <Button
+              title="Free Tier"
+              onPress={() => setSubscription('free')}
+              color={subscription === 'free' ? '#007bff' : '#ccc'}
+            />
+            <Button
+              title="Premium ($25/month, 20% discount)"
+              onPress={() => setSubscription('premium')}
+              color={subscription === 'premium' ? '#007bff' : '#ccc'}
+            />
+            <Button title="Complete" onPress={handleNext} color="#007bff" />
+          </View>
+        )}
+      </View>
+    </StripeProvider>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16 },
+  title: { marginBottom: 20 },
+  subtitle: { fontSize: 18, fontWeight: '600', marginBottom: 10 },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+});
+
+export default OnboardingScreen;

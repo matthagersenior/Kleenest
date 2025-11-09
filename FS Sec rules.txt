@@ -1,0 +1,21 @@
+// firebase.rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /businesses/{businessId} {
+      allow read: if true; // Public read for business data like ratings
+      allow write: if request.auth != null && request.auth.uid == businessId;
+    }
+    match /feedback/{feedbackId} {
+      allow write: if request.auth != null;
+      allow read: if false; // Only admins should read feedback (handled server-side)
+    }
+    match /qrScans/{qrScanId} {
+      allow write: if request.auth != null;
+      allow read: if true; // Public read for aggregated data
+    }
+  }
+}

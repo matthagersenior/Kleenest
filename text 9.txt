@@ -1,0 +1,6 @@
+const commentsSnap = await db.collection('restrooms')
+  .doc(id)
+  .collection('comments')
+  .orderBy('timestamp', 'desc')
+  .limit(20)
+  .get();

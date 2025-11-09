@@ -1,0 +1,7 @@
+// src/App.js (Updated Routes)
+<Routes>
+  <Route path="/map" element={<MapPage />} />
+  <Route path="/business/:businessId" element={<BusinessDashboard />} />
+  <Route path="/restroom/:businessId" element={<RestroomDetails />} />
+  <Route path="/privacy" element={<PrivacyPolicy />} />
+</Routes>

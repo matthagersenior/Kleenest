@@ -1,0 +1,6 @@
+Purpose: Indexes ensure fast queries for comments (DetailsScreen), QR scans (BusinessDashboard), and location-based searches (MapsScreen), supporting 1.25M users with minimal latency.
+￼
+Query Code Snippets
+Below are updated code snippets for querying and using the data structures, including geo-fencing logic.
+1. Fetch Businesses for MapsScreen
+Loads businesses with QR-certified markers.

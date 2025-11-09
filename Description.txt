@@ -1,0 +1,37 @@
+/businesses/abc123
+{
+  "id": "abc123",
+  "name": "Joe's Cafe",
+  "ownerId": "user123",
+  "lat": 38.6270,
+  "lng": -90.1994,
+  "address": "123 Main St, St. Louis, MO 63101",
+  "rating": 4.2,
+  "cleanlinessScore": 4.5,
+  "amenities": ["accessible", "wifi"],
+  "isPremium": true,
+  "qrCodeUrl": "kleen.est/biz/abc123",
+  "adBanner": "https://example.com/ads/joes-cafe.jpg",
+  "subscriptionTier": "premium",
+  "createdAt": "2025-04-21T20:48:00Z",
+  "updatedAt": "2025-04-21T20:48:00Z"
+}
+
+/businesses/def456
+{
+  "id": "def456",
+  "name": "City Mall",
+  "ownerId": "user456",
+  "lat": 38.6290,
+  "lng": -90.2010,
+  "address": "456 Elm St, St. Louis, MO 63102",
+  "rating": 3.8,
+  "cleanlinessScore": 4.0,
+  "amenities": ["baby-changing", "accessible"],
+  "isPremium": false,
+  "qrCodeUrl": null,
+  "adBanner": null,
+  "subscriptionTier": "basic",
+  "createdAt": "2025-04-21T20:48:00Z",
+  "updatedAt": "2025-04-21T20:48:00Z"
+}

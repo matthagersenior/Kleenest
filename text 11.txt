@@ -1,0 +1,6 @@
+await setDoc(doc(db, 'users', user.uid), {
+  ...userData,
+  qrScans: (userData.qrScans || 0) + 1,
+  points: points + 15,
+  badges: qrScans >= 10 ? [...badges, 'QR Scout'] : badges,
+});

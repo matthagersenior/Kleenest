@@ -1,0 +1,12 @@
+{
+  "id": String, // Firebase Auth UID
+  "name": String, // Display name
+  "email": String, // User email
+  "points": Number, // Gamification points (e.g., 250)
+  "badges": Array<String>, // ["Profile Scout", "QR Scout"]
+  "qrScans": Number, // Total QR scans (e.g., 5)
+  "isPremium": Boolean, // True for $2.99/month subscribers
+  "subscriptionId": String, // Stripe subscription ID
+  "createdAt": Timestamp,
+  "updatedAt": Timestamp
+}

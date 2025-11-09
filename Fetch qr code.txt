@@ -1,0 +1,29 @@
+// src/screens/BusinessDashboard.js (partial)
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const user = auth.currentUser;
+      const businessDoc = await db
+        .collection('businesses')
+        .where('ownerId', '==', user.uid)
+        .limit(1)
+        .get();
+      if (!businessDoc.empty) {
+        setBusiness(businessDoc.docs[0].data());
+        const scansSnap = await db
+          .collection('businesses')
+          .doc(businessDoc.docs[0].id)
+          .collection('qrScans')
+          .orderBy('timestamp', 'desc')
+          .limit(24) // Last 24 hours
+          .get();
+        setScans(scansSnap.docs.map(doc => doc.data()));
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchData();
+}, []);

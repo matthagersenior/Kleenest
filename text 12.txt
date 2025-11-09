@@ -1,0 +1,6 @@
+import { BarCodeScanner } from 'expo-camera';
+const [scanning, setScanning] = useState(false);
+const handleBarCodeScanned = ({ data }) => {
+  setScanning(false);
+  // Navigate to QR profile (Firebase Dynamic Link)
+};

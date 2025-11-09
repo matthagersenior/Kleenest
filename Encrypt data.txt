@@ -1,0 +1,6 @@
+// When saving user data
+const userData = {
+  email: 'jane@example.com', // Firebase encrypts at rest
+  hasCompletedOnboarding: false
+};
+await setDoc(doc(db, 'users', userId), userData);

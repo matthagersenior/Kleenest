@@ -1,0 +1,171 @@
+// src/screens/BusinessDashboard.js
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView, TextInput, Button } from 'react-native';
+import { LineChart } from 'react-native-chart-kit';
+import { Dimensions } from 'react-native';
+import { StripeProvider } from '@stripe/stripe-react-native';
+import PaymentForm from '../components/PaymentForm';
+import { db, auth } from '../firebaseConfig';
+
+const BusinessDashboard = () => {
+  const [business, setBusiness] = useState(null);
+  const [scans, setScans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [responseText, setResponseText] = useState({});
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const user = auth.currentUser;
+        if (!user) throw new Error('No user logged in');
+
+        const businessDoc = await db
+          .collection('businesses')
+          .where('ownerId', '==', user.uid)
+          .limit(1)
+          .get();
+        if (!businessDoc.empty) {
+          const businessData = businessDoc.docs[0].data();
+          businessData.id = businessDoc.docs[0].id;
+          setBusiness(businessData);
+          const scansSnap = await db
+            .collection('businesses')
+            .doc(businessDoc.docs[0].id)
+            .collection('qrScans')
+            .orderBy('timestamp', 'desc')
+            .limit(24)
+            .get();
+          setScans(scansSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        }
+      } catch (error) {
+        console.error('Error fetching dashboard:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const handleRespond = async (scanId) => {
+    if (!responseText[scanId]) return;
+    try {
+      await db
+        .collection('businesses')
+        .doc(business.id)
+        .collection('qrScans')
+        .doc(scanId)
+        .collection('responses')
+        .add({
+          text: responseText[scanId],
+          timestamp: new Date(),
+          businessId: business.id,
+        });
+      setResponseText({ ...responseText, [scanId]: '' });
+      alert('Response submitted!');
+    } catch (error) {
+      console.error('Error submitting response:', error);
+    }
+  };
+
+  if (loading) return <ActivityIndicator size="large" style={styles.loading} />;
+
+  const scanCounts = Array(24).fill(0);
+  scans.forEach(scan => {
+    const hour = scan.timestamp.toDate().getHours();
+    scanCounts[hour]++;
+  });
+
+  const chartData = {
+    labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+    datasets: [{ data: scanCounts }],
+  };
+
+  return (
+    <StripeProvider publishableKey="pk_test_YOUR_STRIPE_PUBLISHABLE_KEY">
+      <ScrollView style={styles.container}>
+        {business ? (
+          <>
+            <Text style={styles.title}>{business.name} Dashboard</Text>
+            <View style={styles.stats}>
+              <Text style={styles.stat}>
+                📷 Total QR Scans: {scans.length}
+              </Text>
+              <Text style={styles.stat}>
+                ⭐ Average Rating: {business.rating || 'N/A'}
+              </Text>
+              <Text style={styles.stat}>
+                🧼 Cleanliness: {business.cleanlinessScore || 'N/A'}/5
+              </Text>
+            </View>
+            {business.subscription?.status === 'free' && (
+              <View style={styles.paymentSection}>
+                <Text style={styles.sectionTitle}>Upgrade to Premium ($25/month)</Text>
+                <PaymentForm businessId={business.id} item="subscription" />
+              </View>
+            )}
+            <View style={styles.paymentSection}>
+              <Text style={styles.sectionTitle}>Purchase QR Kit ($100)</Text>
+              <PaymentForm businessId={business.id} item="qr-kit" />
+            </View>
+            <Text style={styles.sectionTitle}>User Feedback</Text>
+            {scans.map(scan => (
+              <View key={scan.id} style={styles.feedback}>
+                <Text style={styles.feedbackText}>
+                  User Comment: {scan.comment || 'No comment'}
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Respond to user"
+                  value={responseText[scan.id] || ''}
+                  onChangeText={(text) => setResponseText({ ...responseText, [scan.id]: text })}
+                />
+                <Button
+                  title="Submit Response"
+                  onPress={() => handleRespond(scan.id)}
+                  color="#007bff"
+                />
+              </View>
+            ))}
+            <Text style={styles.sectionTitle}>QR Scan Analytics (Last 24 Hours)</Text>
+            <LineChart
+              data={chartData}
+              width={Dimensions.get('window').width - 32}
+              height={220}
+              yAxisLabel=""
+              yAxisSuffix=" scans"
+              chartConfig={{
+                backgroundColor: '#e8f4f8',
+                backgroundGradientFrom: '#e8f4f8',
+                backgroundGradientTo: '#e8f4f8',
+                decimalPlaces: 0,
+                color: (opacity = 1) => `rgba(0, 123, 255, ${opacity})`,
+                labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+              }}
+              bezier
+              style={styles.chart}
+            />
+          </>
+        ) : (
+          <Text style={styles.error}>No business profile found.</Text>
+        )}
+      </ScrollView>
+    </StripeProvider>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  loading: { flex: 1, justifyContent: 'center' },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
+  stats: { marginBottom: 20 },
+  stat: { fontSize: 16, marginBottom: 8 },
+  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 10 },
+  paymentSection: { marginBottom: 20 },
+  feedback: { marginBottom: 16, padding: 12, borderWidth: 1, borderColor: '#ddd', borderRadius: 8 },
+  feedbackText: { fontSize: 14, marginBottom: 8 },
+  input: { borderWidth: 1, borderColor: '#ddd', padding: 8, borderRadius: 8, marginBottom: 8 },
+  chart: { marginVertical: 8, borderRadius: 8 },
+  error: { fontSize: 16, color: '#666', textAlign: 'center' },
+});
+
+export default BusinessDashboard;

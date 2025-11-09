@@ -1,0 +1,71 @@
+// App.js
+import React, { useEffect } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import * as Location from 'expo-location';
+import * as TaskManager from 'expo-task-manager';
+import * as Notifications from 'expo-notifications';
+import useGeoFencing from './src/utils/geoFencing';
+import GeoFenceNotification from './src/components/GeoFenceNotification';
+import MapsScreen from './src/screens/MapsScreen';
+import DetailsScreen from './src/screens/DetailsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import BusinessDashboard from './src/screens/BusinessDashboard';
+import OnboardingScreen from './src/screens/OnboardingScreen';
+import { auth } from './src/firebaseConfig';
+
+const Stack = createStackNavigator();
+
+const App = () => {
+  const { checkGeoFences, notification, setNotification } = useGeoFencing(auth.currentUser?.uid);
+
+  useEffect(() => {
+    (async () => {
+      const { status: locationStatus } = await Location.requestForegroundPermissionsAsync();
+      const { status: bgLocationStatus } = await Location.requestBackgroundPermissionsAsync();
+      const { status: notificationStatus } = await Notifications.requestPermissionsAsync();
+      if (locationStatus !== 'granted' || bgLocationStatus !== 'granted') {
+        console.error('Location permission denied');
+      }
+      if (notificationStatus !== 'granted') {
+        console.error('Notification permission denied');
+      }
+
+      await Location.startLocationUpdatesAsync('geoFenceTask', {
+        accuracy: Location.Accuracy.High,
+        distanceInterval: 10,
+        deferredUpdatesInterval: 1000,
+        deferredUpdatesDistance: 10,
+      });
+    })();
+  }, []);
+
+  TaskManager.defineTask('geoFenceTask', ({ data: { locations } }) => {
+    if (auth.currentUser) {
+      checkGeoFences();
+    }
+  });
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Maps" component={MapsScreen} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+        <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="BusinessDashboard" component={BusinessDashboard} />
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      </Stack.Navigator>
+      <GeoFenceNotification
+        visible={notification.visible}
+        message={notification.message}
+        onClose={() => setNotification({ visible: false, message: '', businessId: '' })}
+        onScan={() => {
+          setNotification({ visible: false, message: '', businessId: '' });
+          navigation.navigate('Details', { id: notification.businessId });
+        }}
+      />
+    </NavigationContainer>
+  );
+};
+
+export default App;

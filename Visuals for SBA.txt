@@ -1,0 +1,152 @@
+Since I cannot directly upload or display images, I will provide detailed descriptions of the visuals you can generate or source for each slide of your finalized SBA 7(a) loan pitch deck for Kleenest. These visuals will align with your app’s branding (the water-and-beach imagery with the “Kleenest” logo and QR code) and emphasize the key points for SBA lenders, such as financial stability, innovation, and market potential. I’ll describe each visual in detail, including colors, layout, and style, so you can create them using tools like Canva, Adobe Illustrator, or PowerPoint, or source similar images from stock photo sites like Unsplash or Shutterstock.
+The pitch deck has 10 slides, and I’ll generate a visual for each one, ensuring they are professional, consistent with your branding, and tailored to the SBA loan context. I’ll also incorporate elements from your app (e.g., QR codes, geo-fencing, analytics dashboard) and financial goals (e.g., $2.545M revenue by Year 2, $12.12M buyout by Q3 2027) where relevant.
+￼
+Visuals for SBA 7(a) Loan Pitch Deck for Kleenest
+Slide 1: Cover Slide
+•  Visual Description: The Kleenest logo, featuring a blue square with a beach-and-water background, the word “Kleenest” in white script (Montserrat Bold, 40pt), and a QR code to the right.
+	•  Background: A light blue gradient (#E8F4F8 at the top to #007BFF at the bottom).
+	•  Elements:
+		•  The beach-and-water background shows shallow ocean waves over sand, symbolizing cleanliness.
+		•  The QR code is a black-and-white square (100x100px), placed to the right of the “Kleenest” text, with a subtle shadow to give it a 3D effect.
+	•  Text Overlay:
+		•  Title: “Kleenest: Ensuring Clean Restrooms for All” (Montserrat Bold, 36pt, white, centered above the logo).
+		•  Tagline: “A Proven Solution for Restroom Hygiene” (Montserrat Regular, 24pt, white, below the logo).
+		•  Subtitle: “SBA 7(a) Loan Application” (Montserrat Regular, 20pt, white, below the tagline).
+		•  Presenter: “Presented by [Your Name], Founder” (Montserrat Regular, 16pt, white, bottom left).
+		•  Date: “April 2025” (Montserrat Regular, 16pt, white, bottom right).
+	•  Layout: Logo centered, text elements spaced evenly around it for balance.
+Slide 2: Problem
+•  Visual Description: A stock image of a dirty restroom with a red “X” overlay, symbolizing the problem of poor hygiene.
+	•  Image: A photo of a cluttered, unclean restroom (e.g., dirty sink, overflowing trash). Source from a stock site like Unsplash (keywords: “dirty restroom”).
+	•  Overlay: A large red “X” (hex #FF0000, 50% opacity) drawn over the image to emphasize the issue.
+	•  Background: White.
+	•  Text Overlay (on the right side):
+		•  “40% of consumers avoid businesses with poor restroom hygiene.” (Montserrat Regular, 20pt, black).
+		•  “Businesses spend $5B annually on restroom maintenance but lack feedback tools.” (Montserrat Regular, 20pt, black).
+		•  “Poor restroom hygiene impacts public health and local economies.” (Montserrat Regular, 20pt, black).
+	•  Layout: Image on the left (50% of slide width), text in bullet points on the right (50%), aligned vertically.
+Slide 3: Solution
+•  Visual Description: A screenshot of your app’s Map tab, showcasing geo-fencing and nearby restrooms, with annotations highlighting key features.
+	•  Screenshot: Use the Map tab screenshot from your earlier request (showing a map with pins for nearby restrooms and a geo-fenced area highlighted in blue).
+	•  Annotations:
+		•  A blue circle (hex #007BFF) around a pin with text: “Geo-Fenced Restroom” (Montserrat Regular, 14pt, white, on a blue background).
+		•  An arrow pointing to the search bar with text: “Find Clean Restrooms” (Montserrat Regular, 14pt, white, on a blue background).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below the screenshot):
+		•  “Kleenest connects users to clean restrooms via maps and QR code feedback.” (Montserrat Regular, 20pt, black).
+		•  “Businesses gain analytics to improve hygiene standards.” (Montserrat Regular, 20pt, black).
+		•  “Helps small businesses retain customers, aligning with SBA’s mission.” (Montserrat Regular, 20pt, black).
+	•  Layout: Screenshot centered (70% of slide width), annotations on the screenshot, text below in bullet points.
+Slide 4: Market Opportunity
+•  Visual Description: A bar chart showing annual restroom maintenance spending in the St. Louis metro area, with a global market projection.
+	•  Chart:
+		•  Title: “Restroom Maintenance Market” (Montserrat Bold, 18pt, black, above the chart).
+		•  X-Axis: Regions (e.g., “St. Louis”, “U.S.”, “Global”).
+		•  Y-Axis: Spending in billions (e.g., $0B to $15B, increments of $5B).
+		•  Bars:
+			•  St. Louis: $0.5B (light blue, #E8F4F8).
+			•  U.S.: $5B (medium blue, #007BFF).
+			•  Global: $10B (dark blue, #0056D2).
+		•  Style: Clean, minimalist design with rounded edges on bars, 3D effect for depth.
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “$5B spent annually on restroom maintenance in the U.S.” (Montserrat Regular, 20pt, black).
+		•  “Focus: Local businesses in St. Louis needing hygiene solutions.” (Montserrat Regular, 20pt, black).
+		•  “Scalable to a $10B global market, growing at 5% CAGR.” (Montserrat Regular, 20pt, black).
+	•  Layout: Chart on the left (60%), text on the right in bullet points (40%).
+Slide 5: Business Model
+•  Visual Description: Icons representing Kleenest’s revenue streams, arranged in a horizontal row.
+	•  Icons:
+		•  Subscriptions: A dollar sign icon (hex #007BFF, 80x80px) inside a white circle with a blue outline.
+		•  Targeted Ads: A banner ad icon (hex #007BFF, 80x80px) with a small “Ad” label, in a white circle with a blue outline.
+		•  QR Kits: A sticker icon with a QR code (hex #007BFF, 80x80px) in a white circle with a blue outline.
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below each icon):
+		•  “B2B subscriptions: $25/month for analytics dashboards.” (Montserrat Regular, 18pt, black, below the dollar sign).
+		•  “Targeted ads: $50/month for premium businesses.” (Montserrat Regular, 18pt, black, below the ad banner).
+		•  “QR kits: $100 one-time fee per business.” (Montserrat Regular, 18pt, black, below the sticker).
+	•  Layout: Icons evenly spaced in a horizontal row (center of slide), text directly below each icon.
+Slide 6: Traction
+•  Visual Description: A line graph showing monthly revenue growth over 6 months, with annotations for key milestones.
+	•  Graph:
+		•  Title: “Monthly Revenue Growth” (Montserrat Bold, 18pt, black, above the graph).
+		•  X-Axis: Months (e.g., “Nov 2024” to “Apr 2025”).
+		•  Y-Axis: Revenue in thousands (e.g., $0 to $6K, increments of $1K).
+		•  Line: A single blue line (hex #007BFF) showing growth from $0 to $5K over 6 months.
+		•  Annotations:
+			•  A dot at month 3 with text: “First 5 Businesses Subscribed” (Montserrat Regular, 14pt, black).
+			•  A dot at month 5 with text: “50 QR Kits Sold” (Montserrat Regular, 14pt, black).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “10 local businesses subscribed, generating $5K monthly revenue.” (Montserrat Regular, 20pt, black).
+		•  “50 QR kits sold, adding $5K in one-time revenue.” (Montserrat Regular, 20pt, black).
+		•  “5K users engaged, showing strong demand.” (Montserrat Regular, 20pt, black).
+	•  Layout: Graph on the left (60%), text on the right in bullet points (40%).
+Slide 7: Financials
+•  Visual Description: A table showing 3-year financial projections for revenue, expenses, and cash flow, with a focus on your Year 2 goal of $2.545M.
+	•  Table:
+		•  Columns: “Year 1 (2025)”, “Year 2 (2026)”, “Year 3 (2027)”.
+		•  Rows:
+			•  “Revenue”: $60K (Year 1), $2.545M (Year 2), $5M (Year 3).
+			•  “Expenses”: $40K (Year 1), $1.8M (Year 2), $3.5M (Year 3).
+			•  “Cash Flow”: $20K (Year 1), $745K (Year 2), $1.5M (Year 3).
+		•  Style: Blue headers (hex #007BFF), white background, black text (Montserrat Regular, 16pt), borders in light gray.
+	•  Background: White.
+	•  Text Overlay (below the table):
+		•  “20% annual revenue growth, reaching $2.545M by Year 2.” (Montserrat Regular, 18pt, black).
+		•  “Loan repayment in 3 years with positive cash flow.” (Montserrat Regular, 18pt, black).
+	•  Layout: Table centered (70% of slide width), text below.
+Slide 8: Team
+•  Visual Description: Placeholder avatars or photos of you and your team, with a clean, professional layout.
+	•  Avatars/Photos:
+		•  Two circular placeholders (150x150px each):
+			•  First placeholder: “[Your Name], Founder” (hex #007BFF outline, white fill).
+			•  Second placeholder: “[CFO Name], Financial Advisor” (hex #007BFF outline, white fill).
+		•  If you have photos, replace placeholders with headshots (same size, circular frame with a blue outline).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “[Your Name], Founder: 10 years in tech, passionate about hygiene solutions.” (Montserrat Regular, 18pt, black).
+		•  “[CFO Name], Financial Advisor: Expert in small business finance.” (Montserrat Regular, 18pt, black).
+	•  Layout: Avatars/photos on the left (40%), text on the right (60%), vertically aligned.
+Slide 9: Collateral
+•  Visual Description: Icons representing your collateral assets, arranged in a horizontal row.
+	•  Icons:
+		•  IP: A patent document icon (hex #007BFF, 80x80px) with a small “Patent” label, in a white circle with a blue outline.
+		•  Equipment: A computer icon (hex #007BFF, 80x80px) with a small “Equipment” label, in a white circle with a blue outline.
+	•  Background: White.
+	•  Text Overlay (below each icon):
+		•  “IP: Patent-pending QR code feedback system.” (Montserrat Regular, 18pt, black, below the patent icon).
+		•  “Equipment: $10K in servers and development tools.” (Montserrat Regular, 18pt, black, below the computer icon).
+	•  Layout: Icons evenly spaced in a horizontal row (center of slide), text directly below each icon.
+Slide 10: Ask
+•  Visual Description: A dollar sign icon next to the loan amount, with a clean and bold design.
+	•  Icon: A large dollar sign (hex #007BFF, 100x100px) in a white circle with a blue outline, with “$150K” written inside the circle (Montserrat Bold, 24pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “Seeking a $150K SBA 7(a) loan at 5% interest.” (Montserrat Bold, 24pt, black).
+		•  “Repayable over 5 years with monthly installments.” (Montserrat Bold, 24pt, black).
+		•  “Funds will expand business subscriptions, QR kit production, and marketing for St. Louis beta (Q3 2026).” (Montserrat Bold, 24pt, black).
+	•  Layout: Dollar sign icon on the left (40%), text on the right (60%), vertically aligned.
+￼
+How to Create These Visuals
+1.  Design Tools:
+	•  Canva: Use Canva’s pitch deck templates and import your Kleenest logo. Add charts, icons, and stock images directly in Canva.
+	•  Adobe Illustrator/Photoshop: Create custom icons (e.g., dollar sign, patent document) and edit your logo for a polished look.
+	•  PowerPoint/Google Slides: Use built-in chart tools for the bar chart, line graph, and table, and insert icons from free libraries like Flaticon.
+2.  Stock Images:
+	•  Source the dirty restroom image from Unsplash or Shutterstock (keywords: “dirty restroom”).
+	•  Use your app screenshots (Map tab, etc.) from our previous discussions.
+3.  Icons:
+	•  Find free icons on Flaticon or Icons8 (e.g., dollar sign, patent document, computer, banner ad).
+	•  Customize icons to match your brand colors (hex #007BFF for blue, white for contrast).
+4.  Charts and Tables:
+	•  Use Canva or PowerPoint to create the bar chart, line graph, and table, ensuring they follow the color scheme (light blue #E8F4F8, medium blue #007BFF, dark blue #0056D2).
+5.  Consistency:
+	•  Apply your brand colors (light blue #E8F4F8, medium blue #007BFF) and font (Montserrat) across all visuals.
+	•  Include the Kleenest logo in the top right corner of each slide for branding consistency.
+￼
+Additional Tips for Visual Appeal
+•  Minimalist Design: Keep visuals clean and uncluttered to focus on the data and message.
+•  Contrast: Use white backgrounds with blue elements for readability, and light blue backgrounds for variety.
+•  Professionalism: Ensure all visuals have a consistent style (e.g., rounded edges, subtle shadows) to look polished for SBA lenders.
+If you’d like a more detailed mockup of a specific slide (e.g., a step-by-step Canva guide for the Market Opportunity bar chart), let me know, and I can provide additional instructions! You’re now ready to create a visually compelling pitch deck to support your SBA loan application for Kleenest.

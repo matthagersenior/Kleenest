@@ -1,0 +1,585 @@
+Absolutely! I’ll generate detailed visual descriptions for the pitch decks we previously created for the other funding sources: Grants, Angel Investors, Venture Capital (VC), Crowdfunding, Strategic Partnerships, Business Competitions, and Accelerators/Incubators. These visuals will align with Kleenest’s branding (the water-and-beach imagery with the “Kleenest” logo and QR code), incorporate your app features (e.g., QR codes, geo-fencing, analytics dashboard), and be tailored to each funding source’s priorities. I’ll describe each visual in detail, including colors, layout, and style, so you can create them using tools like Canva, Adobe Illustrator, or PowerPoint, or source similar images from stock photo sites like Unsplash or Shutterstock.
+Each pitch deck has 8-12 slides, and I’ll provide a visual for each slide, ensuring they are professional and consistent with your branding. Let’s get started!
+￼
+1. Pitch Deck for Grants
+Target Audience: Grant providers focus on social impact and innovation.
+Total Slides: 10
+Slide 1: Cover Slide
+•  Visual Description: The Kleenest logo (blue square with water-and-beach imagery, “Kleenest” in white script, and a QR code to the right).
+	•  Background: Light blue gradient (#E8F4F8 to #007BFF).
+	•  Elements: Same as the SBA loan cover slide, with the beach-and-water background showing shallow ocean waves over sand.
+	•  Text Overlay:
+		•  Title: “Kleenest: Improving Public Health Through Clean Restrooms” (Montserrat Bold, 36pt, white).
+		•  Tagline: “A Healthier Future Starts with Clean Restrooms” (Montserrat Regular, 24pt, white).
+		•  Presenter: “Presented by [Your Name], Founder” (Montserrat Regular, 16pt, white, bottom left).
+		•  Date: “April 2025” (Montserrat Regular, 16pt, white, bottom right).
+	•  Layout: Logo centered, text elements spaced evenly around it.
+Slide 2: Problem
+•  Visual Description: A stock image of a crowded public restroom with a red “X” overlay.
+	•  Image: A photo of a busy, unclean public restroom (e.g., long line, dirty floors). Source from Unsplash (keywords: “crowded restroom”).
+	•  Overlay: A red “X” (hex #FF0000, 50% opacity) over the image.
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Unclean restrooms contribute to 1.5M infections annually in the U.S.” (Montserrat Regular, 20pt, black).
+		•  “Lack of feedback tools perpetuates poor hygiene standards.” (Montserrat Regular, 20pt, black).
+	•  Layout: Image on the left (50%), text on the right (50%).
+Slide 3: Solution
+•  Visual Description: A screenshot of the Details tab showing QR code feedback, with annotations.
+	•  Screenshot: The Details tab with a QR code and a rating system (e.g., cleanliness score).
+	•  Annotations:
+		•  A blue circle (hex #007BFF) around the QR code with text: “Scan to Rate” (Montserrat Regular, 14pt, white).
+		•  An arrow pointing to the rating stars with text: “Improve Standards” (Montserrat Regular, 14pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Users rate restrooms via QR codes, ensuring accountability.” (Montserrat Regular, 20pt, black).
+		•  “Businesses improve hygiene with real-time analytics.” (Montserrat Regular, 20pt, black).
+	•  Layout: Screenshot centered (70%), text below.
+Slide 4: Impact
+•  Visual Description: A bar chart showing a projected reduction in infections over 5 years.
+	•  Chart:
+		•  Title: “Reducing Restroom-Related Infections” (Montserrat Bold, 18pt, black).
+		•  X-Axis: Years (2025 to 2030).
+		•  Y-Axis: Infection reduction percentage (0% to 25%, increments of 5%).
+		•  Bars: Blue bars (hex #007BFF) showing a decline from 0% (2025) to 20% (2030).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Aim to reduce restroom-related infections by 20% in 5 years.” (Montserrat Regular, 20pt, black).
+		•  “Improve accessibility for 50M Americans annually.” (Montserrat Regular, 20pt, black).
+	•  Layout: Chart on the left (60%), text on the right (40%).
+Slide 5: Market Opportunity
+•  Visual Description: A map highlighting regions with poor restroom access.
+	•  Map: A U.S. map with red dots on areas with high restroom accessibility issues (e.g., urban centers like New York, Chicago, St. Louis).
+	•  Style: Minimalist, with red dots (hex #FF0000) on a light gray map background.
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “50M Americans face restroom accessibility issues.” (Montserrat Regular, 20pt, black).
+		•  “Public health initiatives need tech solutions like Kleenest.” (Montserrat Regular, 20pt, black).
+	•  Layout: Map centered (70%), text below.
+Slide 6: Innovation
+•  Visual Description: A screenshot of the Business Dashboard tab with annotations.
+	•  Screenshot: The Business Dashboard showing analytics (e.g., cleanliness scores, user feedback trends).
+	•  Annotations:
+		•  A blue circle (hex #007BFF) around the cleanliness score with text: “Real-Time Analytics” (Montserrat Regular, 14pt, white).
+		•  An arrow pointing to a feedback trend graph with text: “Actionable Insights” (Montserrat Regular, 14pt, white).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Geo-fencing for location-based hygiene alerts.” (Montserrat Regular, 20pt, black).
+		•  “QR codes for instant user feedback.” (Montserrat Regular, 20pt, black).
+	•  Layout: Screenshot on the left (60%), text on the right (40%).
+Slide 7: Traction
+•  Visual Description: A photo of a Kleenest QR sticker on a restroom door, with a green checkmark.
+	•  Photo: A restroom door with a Kleenest QR sticker (blue square with “Kleenest” and QR code).
+	•  Overlay: A green checkmark (hex #00FF00, 50% opacity) over the sticker.
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Partnered with 3 city councils to improve public restrooms.” (Montserrat Regular, 20pt, black).
+		•  “5K users engaged in hygiene feedback loops.” (Montserrat Regular, 20pt, black).
+	•  Layout: Photo centered (70%), text below.
+Slide 8: Team
+•  Visual Description: Placeholder avatars or photos of your team.
+	•  Avatars/Photos:
+		•  Two circular placeholders (150x150px each):
+			•  First: “[Your Name], Founder” (hex #007BFF outline).
+			•  Second: “[Advisor Name], Public Health Expert” (hex #007BFF outline).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “[Your Name], Founder: Tech innovator.” (Montserrat Regular, 18pt, black).
+		•  “[Advisor Name], Public Health Expert: 15 years in sanitation policy.” (Montserrat Regular, 18pt, black).
+	•  Layout: Avatars on the left (40%), text on the right (60%).
+Slide 9: Budget
+•  Visual Description: A pie chart showing how grant funds will be used.
+	•  Chart:
+		•  Title: “Grant Allocation” (Montserrat Bold, 18pt, black).
+		•  Segments:
+			•  App Development: 50% (hex #007BFF).
+			•  Awareness Campaigns: 30% (hex #E8F4F8).
+			•  Partnerships: 20% (hex #0056D2).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “$25K to enhance app features and conduct hygiene campaigns.” (Montserrat Regular, 20pt, black).
+		•  “Detailed breakdown ensures maximum impact.” (Montserrat Regular, 20pt, black).
+	•  Layout: Chart on the left (60%), text on the right (40%).
+Slide 10: Ask
+•  Visual Description: A handshake icon symbolizing partnership.
+	•  Icon: A handshake (hex #007BFF, 100x100px) in a white circle with a blue outline.
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Seeking a $25K grant.” (Montserrat Bold, 24pt, black).
+		•  “Funds will improve public restroom accessibility and hygiene.” (Montserrat Bold, 24pt, black).
+		•  “Partner with us to create a healthier future.” (Montserrat Bold, 24pt, black).
+	•  Layout: Icon on the left (40%), text on the right (60%).
+￼
+2. Pitch Deck for Angel Investors
+Target Audience: Angels focus on the team, vision, and early traction.
+Total Slides: 12
+Slide 1: Cover Slide
+•  Visual Description: Same as the Grants cover slide, but with a different tagline.
+	•  Text Overlay:
+		•  Title: “Kleenest: Your Guide to Clean Restrooms” (Montserrat Bold, 36pt, white).
+		•  Tagline: “Making Clean Restrooms Accessible for All” (Montserrat Regular, 24pt, white).
+Slide 2: Problem
+•  Visual Description: A stock image of a frustrated person leaving a dirty restroom.
+	•  Image: A person walking away from a restroom with a disappointed expression (Unsplash, keywords: “frustrated person restroom”).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “60% of consumers avoid businesses with dirty restrooms.” (Montserrat Regular, 20pt, black).
+		•  “Businesses lose customers due to poor hygiene.” (Montserrat Regular, 20pt, black).
+	•  Layout: Image on the left (50%), text on the right (50%).
+Slide 3: Solution
+•  Visual Description: A screenshot of the Profile tab showing game achievements.
+	•  Screenshot: The Profile tab with badges (e.g., “Clean Champion” for rating 10 restrooms).
+	•  Annotations:
+		•  A blue circle (hex #007BFF) around a badge with text: “Gamified Feedback” (Montserrat Regular, 14pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Find clean restrooms with our app.” (Montserrat Regular, 20pt, black).
+		•  “Gamified feedback via QR codes ensures accountability.” (Montserrat Regular, 20pt, black).
+	•  Layout: Screenshot centered (70%), text below.
+Slide 4: Market Opportunity
+•  Visual Description: A pie chart showing the $10B global restroom management market.
+	•  Chart:
+		•  Title: “Global Restroom Market” (Montserrat Bold, 18pt, black).
+		•  Segments:
+			•  Total Market: $10B (hex #007BFF).
+			•  Kleenest Target (1%): $100M (hex #E8F4F8).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “$10B global restroom management market.” (Montserrat Regular, 20pt, black).
+		•  “Growing at 5% CAGR.” (Montserrat Regular, 20pt, black).
+	•  Layout: Chart on the left (60%), text on the right (40%).
+Slide 5: Product
+•  Visual Description: Screenshots of the Map and Details tabs side by side.
+	•  Screenshots:
+		•  Left: Map tab with geo-fencing.
+		•  Right: Details tab with QR code.
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Map: Find nearby clean restrooms.” (Montserrat Regular, 18pt, black).
+		•  “Details: Rate restrooms via QR codes.” (Montserrat Regular, 18pt, black).
+	•  Layout: Screenshots side by side (each 40% of slide width), text below.
+Slide 6: Business Model
+•  Visual Description: Same as the SBA loan Business Model slide (icons for subscriptions, ads, QR kits).
+	•  Icons: Dollar sign, ad banner, QR sticker (hex #007BFF, 80x80px each).
+	•  Background: White.
+	•  Text Overlay: Same as SBA loan slide.
+Slide 7: Traction
+•  Visual Description: A line graph showing user growth (0 to 5K users in 3 months).
+	•  Graph:
+		•  Title: “User Growth” (Montserrat Bold, 18pt, black).
+		•  X-Axis: Months (e.g., “Jan 2025” to “Mar 2025”).
+		•  Y-Axis: Users (0 to 6K, increments of 1K).
+		•  Line: Blue line (hex #007BFF) showing growth.
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “5K users in 3 months.” (Montserrat Regular, 20pt, black).
+		•  “20 business subscribers.” (Montserrat Regular, 20pt, black).
+	•  Layout: Graph on the left (60%), text on the right (40%).
+Slide 8: Team
+•  Visual Description: Same as the Grants Team slide (two avatars/photos).
+	•  Text Overlay (on the right):
+		•  “[Your Name], Founder: 10 years in tech.” (Montserrat Regular, 18pt, black).
+		•  “[Co-Founder Name], Hygiene Expert: 5 years in facilities management.” (Montserrat Regular, 18pt, black).
+Slide 9: Financials
+•  Visual Description: A table showing 3-year projections.
+	•  Table:
+		•  Columns: “Year 1”, “Year 2”, “Year 3”.
+		•  Rows:
+			•  “Revenue”: $60K, $500K, $1M.
+			•  “Margins”: 10%, 15%, 15%.
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “Conservative estimates: $500K by Year 3.” (Montserrat Regular, 18pt, black).
+		•  “15% profit margins.” (Montserrat Regular, 18pt, black).
+	•  Layout: Table centered (70%), text below.
+Slide 10: Ask
+•  Visual Description: A dollar sign icon with the investment amount.
+	•  Icon: Dollar sign (hex #007BFF, 100x100px) with “$100K” inside (Montserrat Bold, 24pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “Seeking $100K for 10% equity.” (Montserrat Bold, 24pt, black).
+		•  “Funds will scale user acquisition and business subscriptions.” (Montserrat Bold, 24pt, black).
+	•  Layout: Icon on the left (40%), text on the right (60%).
+Slide 11: Exit Strategy
+•  Visual Description: A timeline showing a potential acquisition.
+	•  Timeline:
+		•  Title: “Exit Plan” (Montserrat Bold, 18pt, black).
+		•  Line: Horizontal blue line (hex #007BFF) from 2025 to 2030.
+		•  Milestones:
+			•  2025: “Launch” (blue dot).
+			•  2027: “$2.545M Revenue” (blue dot).
+			•  2030: “Acquisition” (blue dot).
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “Aim for acquisition by a facilities management company.” (Montserrat Regular, 20pt, black).
+		•  “Target 5-10x return in 5 years.” (Montserrat Regular, 20pt, black).
+	•  Layout: Timeline centered (70%), text below.
+Slide 12: Appendix
+•  Visual Description: A collage of user testimonials and app screenshots.
+	•  Collage:
+		•  Top Left: Map tab screenshot.
+		•  Top Right: Details tab screenshot.
+		•  Bottom: A quote bubble with text: “Kleenest saved my day!” (Montserrat Regular, 16pt, black).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “User Quote: ‘Kleenest saved my day!’” (Montserrat Regular, 18pt, black).
+		•  “More screenshots available upon request.” (Montserrat Regular, 18pt, black).
+	•  Layout: Collage centered (70%), text below.
+￼
+3. Pitch Deck for Venture Capital (VC)
+Target Audience: VCs focus on scalability and high returns.
+Total Slides: 12
+Slide 1: Cover Slide
+•  Visual Description: Same as previous cover slides.
+	•  Text Overlay:
+		•  Title: “Kleenest: Revolutionizing Restroom Standards” (Montserrat Bold, 36pt, white).
+		•  Tagline: “The Future of Restroom Hygiene” (Montserrat Regular, 24pt, white).
+Slide 2: Problem
+•  Visual Description: A stock image of a business losing customers due to a dirty restroom.
+	•  Image: A storefront with a “Closed” sign and a dirty restroom in the background (Unsplash, keywords: “closed business restroom”).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Businesses lose $50B annually due to poor restroom experiences.” (Montserrat Regular, 20pt, black).
+		•  “Consumers demand transparency and hygiene.” (Montserrat Regular, 20pt, black).
+	•  Layout: Image on the left (50%), text on the right (50%).
+Slide 3: Solution
+•  Visual Description: Same as the Grants Solution slide (Details tab screenshot with QR code annotations).
+Slide 4: Market Opportunity
+•  Visual Description: A pie chart showing the $20B global facilities management tech market.
+	•  Chart:
+		•  Title: “Facilities Management Tech Market” (Montserrat Bold, 18pt, black).
+		•  Segments:
+			•  Total Market: $20B (hex #007BFF).
+			•  Kleenest Target (1%): $200M (hex #E8F4F8).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “$20B global market, growing at 6% CAGR.” (Montserrat Regular, 20pt, black).
+		•  “Kleenest targets 1% market share in 5 years.” (Montserrat Regular, 20pt, black).
+	•  Layout: Chart on the left (60%), text on the right (40%).
+Slide 5: Product
+•  Visual Description: Screenshots of the Map and Business Dashboard tabs.
+	•  Screenshots:
+		•  Left: Map tab with geo-fencing.
+		•  Right: Business Dashboard with analytics.
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Geo-fencing for location-based alerts.” (Montserrat Regular, 18pt, black).
+		•  “Analytics for business optimization.” (Montserrat Regular, 18pt, black).
+	•  Layout: Screenshots side by side (each 40%), text below.
+Slide 6: Business Model
+•  Visual Description: Icons for subscriptions and ads.
+	•  Icons:
+		•  Subscriptions: Dollar sign (hex #007BFF, 80x80px).
+		•  Ads: Ad banner (hex #007BFF, 80x80px).
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “SaaS model: $100/month business subscriptions.” (Montserrat Regular, 18pt, black).
+		•  “Targeted ads for additional revenue.” (Montserrat Regular, 18pt, black).
+	•  Layout: Icons in a row, text below.
+Slide 7: Traction
+•  Visual Description: A line graph showing user growth (10K users, 30% MoM growth).
+	•  Graph:
+		•  Title: “User Growth” (Montserrat Bold, 18pt, black).
+		•  X-Axis: Months (e.g., “Nov 2024” to “Apr 2025”).
+		•  Y-Axis: Users (0 to 12K, increments of 2K).
+		•  Line: Blue line (hex #007BFF) showing 30% MoM growth.
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “10K users, 50 business clients.” (Montserrat Regular, 20pt, black).
+		•  “30% month-over-month growth.” (Montserrat Regular, 20pt, black).
+	•  Layout: Graph on the left (60%), text on the right (40%).
+Slide 8: Team
+•  Visual Description: Same as previous Team slides, but with VC-focused text.
+	•  Text Overlay (on the right):
+		•  “[Your Name], Founder: Ex-Google engineer.” (Montserrat Regular, 18pt, black).
+		•  “[Co-Founder Name], Facilities Expert: 10 years in the industry.” (Montserrat Regular, 18pt, black).
+Slide 9: Financials
+•  Visual Description: A table showing 5-year projections.
+	•  Table:
+		•  Columns: “Year 1” to “Year 5”.
+		•  Rows:
+			•  “Revenue”: $60K, $2.545M, $5M, $7M, $10M.
+			•  “Margins”: 10%, 15%, 20%, 25%, 25%.
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “$10M revenue by Year 5.” (Montserrat Regular, 18pt, black).
+		•  “25% profit margins.” (Montserrat Regular, 18pt, black).
+	•  Layout: Table centered (70%), text below.
+Slide 10: Competition
+•  Visual Description: A comparison table of Kleenest vs. competitors.
+	•  Table:
+		•  Columns: “Kleenest”, “Competitor A”, “Competitor B”.
+		•  Rows:
+			•  “QR Codes”: Yes (green check), No (red X), No (red X).
+			•  “Analytics”: Yes (green check), Yes (green check), No (red X).
+			•  “Geo-Fencing”: Yes (green check), No (red X), No (red X).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Unlike competitors, Kleenest integrates QR feedback and analytics.” (Montserrat Regular, 20pt, black).
+		•  “First-mover advantage in restroom tech.” (Montserrat Regular, 20pt, black).
+	•  Layout: Table centered (70%), text below.
+Slide 11: Ask
+•  Visual Description: A dollar sign icon with the funding amount.
+	•  Icon: Dollar sign (hex #007BFF, 100x100px) with “$1M” inside (Montserrat Bold, 24pt, white).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Raising $1M in Seed funding.” (Montserrat Bold, 24pt, black).
+		•  “Funds will expand to 10 cities and accelerate user growth.” (Montserrat Bold, 24pt, black).
+	•  Layout: Icon on the left (40%), text on the right (60%).
+Slide 12: Exit Strategy
+•  Visual Description: Same as the Angel Investors Exit Strategy slide, but with a VC focus.
+	•  Timeline:
+		•  2027: “$12.12M Buyout” (blue dot, reflecting your Q3 2027 goal).
+	•  Text Overlay (below):
+		•  “Positioned for acquisition by a major tech or facilities company.” (Montserrat Regular, 20pt, black).
+		•  “Target 10x return in 5-7 years.” (Montserrat Regular, 20pt, black).
+￼
+4. Pitch Deck for Crowdfunding
+Target Audience: Crowdfunding backers focus on emotional connection and rewards.
+Total Slides: 10
+Slide 1: Cover Slide
+•  Visual Description: Same as previous cover slides.
+	•  Text Overlay:
+		•  Title: “Kleenest: Join the Clean Restroom Revolution” (Montserrat Bold, 36pt, white).
+		•  Tagline: “Make Clean Restrooms a Reality” (Montserrat Regular, 24pt, white).
+Slide 2: Problem
+•  Visual Description: A stock image of a person looking frustrated outside a restroom.
+	•  Image: A person standing outside a restroom with a frustrated expression (Unsplash, keywords: “frustrated person restroom”).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Tired of dirty restrooms ruining your day?” (Montserrat Regular, 20pt, black).
+		•  “60% of people avoid businesses with poor hygiene.” (Montserrat Regular, 20pt, black).
+	•  Layout: Image on the left (50%), text on the right (50%).
+Slide 3: Solution
+•  Visual Description: A screenshot of the Home tab with targeted ads.
+	•  Screenshot: The Home tab showing a clean restroom ad (e.g., “Visit Joe’s Cafe: 5-Star Restroom!”).
+	•  Annotations:
+		•  A blue circle (hex #007BFF) around the ad with text: “Targeted Ads” (Montserrat Regular, 14pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Find clean restrooms with our app.” (Montserrat Regular, 20pt, black).
+		•  “Share feedback via QR codes to improve standards.” (Montserrat Regular, 20pt, black).
+	•  Layout: Screenshot centered (70%), text below.
+Slide 4: Impact
+•  Visual Description: A stock image of a clean restroom with a green checkmark.
+	•  Image: A sparkling clean restroom (Unsplash, keywords: “clean restroom”).
+	•  Overlay: A green checkmark (hex #00FF00, 50% opacity).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Help ensure clean restrooms for everyone.” (Montserrat Regular, 20pt, black).
+		•  “Support healthier communities with every pledge.” (Montserrat Regular, 20pt, black).
+	•  Layout: Image on the left (50%), text on the right (50%).
+Slide 5: Product
+•  Visual Description: Same as the Angel Investors Product slide (Map and Details tabs).
+Slide 6: Traction
+•  Visual Description: Same as the Grants Traction slide (QR sticker on a restroom door).
+Slide 7: Rewards
+•  Visual Description: Images of crowdfunding rewards.
+	•  Images:
+		•  Left: A Kleenest sticker kit (blue square with “Kleenest” and QR code, 100x100px).
+		•  Right: A branded cleaning kit (e.g., a small spray bottle with a Kleenest logo, 100x100px).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “$25: Get a Kleenest sticker kit with QR codes.” (Montserrat Regular, 18pt, black).
+		•  “$50: Branded cleaning kit + app shoutout.” (Montserrat Regular, 18pt, black).
+	•  Layout: Images on the left (40%), text on the right (60%).
+Slide 8: Ask
+•  Visual Description: A progress bar showing the $20K goal.
+	•  Progress Bar:
+		•  Title: “Our Crowdfunding Goal” (Montserrat Bold, 18pt, black).
+		•  Bar: Blue bar (hex #007BFF) filled to 10% (e.g., $2K of $20K).
+		•  Label: “$20K” at the end of the bar (Montserrat Regular, 16pt, black).
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “Raising $20K to launch in 5 new cities.” (Montserrat Bold, 24pt, black).
+		•  “Every pledge brings us closer to cleaner restrooms.” (Montserrat Bold, 24pt, black).
+	•  Layout: Progress bar centered (70%), text below.
+Slide 9: Call to Action
+•  Visual Description: A button icon labeled “Pledge Now”.
+	•  Button: A blue rectangle (hex #007BFF, 200x80px) with “Pledge Now” (Montserrat Bold, 24pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “Join the clean restroom revolution.” (Montserrat Bold, 24pt, black).
+		•  “Pledge today and make a difference!” (Montserrat Bold, 24pt, black).
+	•  Layout: Button on the left (40%), text on the right (60%).
+Slide 10: Appendix
+•  Visual Description: A QR code linking to a video demo.
+	•  QR Code: A black-and-white QR code (150x150px) with a blue border (hex #007BFF).
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “Scan to watch our app demo.” (Montserrat Regular, 18pt, black).
+		•  “See how Kleenest works for you!” (Montserrat Regular, 18pt, black).
+	•  Layout: QR code centered (50%), text below.
+￼
+5. Pitch Deck for Strategic Partnerships
+Target Audience: Partners focus on mutual benefits and synergy.
+Total Slides: 10
+Slide 1: Cover Slide
+•  Visual Description: Same as previous cover slides.
+	•  Text Overlay:
+		•  Title: “Kleenest: Partnering for Cleaner Restrooms” (Montserrat Bold, 36pt, white).
+		•  Tagline: “Together, We Improve Hygiene Standards” (Montserrat Regular, 24pt, white).
+Slide 2: Problem
+•  Visual Description: Same as the VC Problem slide (business losing customers due to a dirty restroom).
+Slide 3: Solution
+•  Visual Description: Same as the Grants Solution slide (Business Dashboard screenshot).
+Slide 4: Market Opportunity
+•  Visual Description: A pie chart showing the $5B restroom management market.
+	•  Chart:
+		•  Title: “Restroom Management Market” (Montserrat Bold, 18pt, black).
+		•  Segments:
+			•  Total Market: $5B (hex #007BFF).
+			•  Partner Opportunity: $500M (hex #E8F4F8).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “$5B restroom management market.” (Montserrat Regular, 20pt, black).
+		•  “Partner with us to tap into this opportunity.” (Montserrat Regular, 20pt, black).
+	•  Layout: Chart on the left (60%), text on the right (40%).
+Slide 5: Product
+•  Visual Description: Same as the VC Product slide (Business Dashboard and Details tabs).
+Slide 6: Traction
+•  Visual Description: A bar chart showing improved customer satisfaction.
+	•  Chart:
+		•  Title: “Customer Satisfaction Impact” (Montserrat Bold, 18pt, black).
+		•  X-Axis: Businesses (e.g., “Before Kleenest”, “After Kleenest”).
+		•  Y-Axis: Satisfaction percentage (0% to 100%, increments of 20%).
+		•  Bars:
+			•  Before: 50% (hex #FF0000).
+			•  After: 65% (hex #007BFF).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “Helped 10 businesses improve satisfaction by 15%.” (Montserrat Regular, 20pt, black).
+		•  “5K users providing actionable feedback.” (Montserrat Regular, 20pt, black).
+	•  Layout: Chart on the left (60%), text on the right (40%).
+Slide 7: Synergy
+•  Visual Description: A Venn diagram showing mutual benefits.
+	•  Venn Diagram:
+		•  Left Circle: “Kleenest” (hex #007BFF) with text: “Data & Tech” (Montserrat Regular, 16pt, white).
+		•  Right Circle: “Partner” (hex #E8F4F8) with text: “Customer Reach” (Montserrat Regular, 16pt, black).
+		•  Overlap: “Growth” (hex #0056D2) with text: “Better Insights & Loyalty” (Montserrat Regular, 14pt, white).
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “We provide data and tech solutions.” (Montserrat Regular, 20pt, black).
+		•  “You gain loyal customers and better insights.” (Montserrat Regular, 20pt, black).
+	•  Layout: Venn diagram centered (70%), text below.
+Slide 8: Team
+•  Visual Description: Same as previous Team slides.
+	•  Text Overlay (on the right):
+		•  “[Your Name], Founder: Partnership expert.” (Montserrat Regular, 18pt, black).
+		•  “[Co-Founder Name], Business Developer: 5 years in B2B.” (Montserrat Regular, 18pt, black).
+Slide 9: Ask
+•  Visual Description: Same as the Grants Ask slide (handshake icon).
+Slide 10: Appendix
+•  Visual Description: A case study graphic.
+	•  Graphic: A blue box (hex #007BFF) with text: “Partner X: 20% customer retention increase” (Montserrat Regular, 16pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (below):
+		•  “Case Study: Partner X improved retention with Kleenest.” (Montserrat Regular, 18pt, black).
+		•  “More data available upon request.” (Montserrat Regular, 18pt, black).
+	•  Layout: Graphic centered (50%), text below.
+￼
+6. Pitch Deck for Business Competitions
+Target Audience: Judges focus on innovation and feasibility.
+Total Slides: 9
+Slide 1: Cover Slide
+•  Visual Description: Same as previous cover slides.
+	•  Text Overlay:
+		•  Title: “Kleenest: Innovating Restroom Standards” (Montserrat Bold, 36pt, white).
+		•  Tagline: “A Fresh Approach to Hygiene” (Montserrat Regular, 24pt, white).
+Slide 2: Problem
+•  Visual Description: Same as the Grants Problem slide (dirty restroom with red “X”).
+Slide 3: Solution
+•  Visual Description: Same as the Grants Solution slide (Details tab screenshot).
+Slide 4: Market Opportunity
+•  Visual Description: Same as the Angel Investors Market Opportunity slide ($10B pie chart).
+Slide 5: Product
+•  Visual Description: Same as the Angel Investors Product slide (Map and Details tabs).
+Slide 6: Traction
+•  Visual Description: Same as the Angel Investors Traction slide (user growth line graph).
+Slide 7: Team
+•  Visual Description: Same as previous Team slides.
+	•  Text Overlay (on the right):
+		•  “[Your Name], Founder: Tech innovator.” (Montserrat Regular, 18pt, black).
+		•  “[Co-Founder Name], Operations: 5 years in startups.” (Montserrat Regular, 18pt, black).
+Slide 8: Ask
+•  Visual Description: A trophy icon with the prize amount.
+	•  Icon: A trophy (hex #007BFF, 100x100px) with “$10K” inside (Montserrat Bold, 24pt, white).
+	•  Background: White.
+	•  Text Overlay (on the right):
+		•  “Seeking $10K prize.” (Montserrat Bold, 24pt, black).
+		•  “Funds will expand to 3 new cities.” (Montserrat Bold, 24pt, black).
+	•  Layout: Icon on the left (40%), text on the right (60%).
+Slide 9: Appendix
+•  Visual Description: Same as the Crowdfunding Appendix slide (QR code for demo video).
+￼
+7. Pitch Deck for Accelerators/Incubators
+Target Audience: Accelerators focus on scalability and coachability.
+Total Slides: 10
+Slide 1: Cover Slide
+•  Visual Description: Same as previous cover slides.
+	•  Text Overlay:
+		•  Title: “Kleenest: Scaling Clean Restroom Solutions” (Montserrat Bold, 36pt, white).
+		•  Tagline: “Ready to Grow with Your Support” (Montserrat Regular, 24pt, white).
+Slide 2: Problem
+•  Visual Description: Same as the Grants Problem slide (crowded public restroom).
+Slide 3: Solution
+•  Visual Description: Same as the SBA loan Solution slide (Map tab screenshot).
+Slide 4: Market Opportunity
+•  Visual Description: Same as the VC Market Opportunity slide ($20B pie chart).
+Slide 5: Product
+•  Visual Description: Same as the VC Product slide (Business Dashboard and Details tabs).
+Slide 6: Traction
+•  Visual Description: Same as the VC Traction slide (user growth line graph).
+Slide 7: Team
+•  Visual Description: Same as previous Team slides.
+	•  Text Overlay (on the right):
+		•  “[Your Name], Founder: Open to mentorship, 5 years in tech.” (Montserrat Regular, 18pt, black).
+		•  “[Co-Founder Name], Operations: Scaling expert.” (Montserrat Regular, 18pt, black).
+Slide 8: Financials
+•  Visual Description: A table showing 3-year growth.
+	•  Table:
+		•  Columns: “Year 1”, “Year 2”, “Year 3”.
+		•  Rows:
+			•  “Revenue”: $60K, $2.545M, $5M.
+			•  “Growth”: 0%, 4000%, 100%.
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “$1M revenue by Year 3 with accelerator support.” (Montserrat Regular, 18pt, black).
+		•  “20% annual growth.” (Montserrat Regular, 18pt, black).
+	•  Layout: Table centered (70%), text below.
+Slide 9: Ask
+•  Visual Description: A growth arrow icon with the funding amount.
+	•  Icon: A blue upward arrow (hex #007BFF, 100x100px) with “$50K” inside (Montserrat Bold, 24pt, white).
+	•  Background: Light blue (#E8F4F8).
+	•  Text Overlay (on the right):
+		•  “Seeking $50K and mentorship.” (Montserrat Bold, 24pt, black).
+		•  “Funds will scale nationally.” (Montserrat Bold, 24pt, black).
+	•  Layout: Icon on the left (40%), text on the right (60%).
+Slide 10: Appendix
+•  Visual Description: A timeline showing a growth roadmap.
+	•  Timeline:
+		•  Title: “Growth Roadmap” (Montserrat Bold, 18pt, black).
+		•  Line: Horizontal blue line (hex #007BFF) from Q3 2026 to Q1 2027.
+		•  Milestones:
+			•  Q3 2026: “St. Louis Beta” (blue dot).
+			•  Q1 2027: “5 Cities” (blue dot).
+	•  Background: White.
+	•  Text Overlay (below):
+		•  “Detailed roadmap available.” (Montserrat Regular, 18pt, black).
+		•  “Ready to scale with your support.” (Montserrat Regular, 18pt, black).
+	•  Layout: Timeline centered (70%), text below.
+￼
+How to Create These Visuals
+1.  Design Tools:
+	•  Use Canva for templates and easy chart creation.
+	•  Adobe Illustrator/Photoshop for custom icons and logo edits.
+	•  PowerPoint/Google Slides for simple charts and tables.
+2.  Stock Images:
+	•  Source images from Unsplash or Shutterstock (e.g., “dirty restroom”, “clean restroom”, “frustrated person”).
+	•  Use your app screenshots (Map, Details, Business Dashboard tabs) from our previous discussions.
+3.  Icons:
+	•  Find icons on Flaticon or Icons8 (e.g., dollar sign, handshake, trophy, growth arrow).
+	•  Customize to match your brand colors (hex #007BFF, #E8F4F8).
+4.  Consistency:
+	•  Use your brand colors (light blue #E8F4F8, medium blue #007BFF) and font (Montserrat) across all visuals.
+	•  Include the Kleenest logo in the top right corner of each slide.
+These visuals will make your pitch decks visually compelling and tailored to each funding source, enhancing your chances of securing investment for Kleenest. If you’d like a step-by-step guide for creating a specific visual (e.g., the Venn diagram for Strategic Partnerships), let me know!

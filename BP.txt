@@ -1,0 +1,106 @@
+# Kleenest Business Plan
+
+## Executive Summary
+Kleenest is a mobile app that empowers users to find clean restrooms through QR code scanning, gamification, and advanced geo-fencing, while providing businesses with analytics, awards, and customer feedback to maintain high cleanliness standards. Targeting a Q2 2026 beta launch in St. Louis, Kleenest aims to raise $200K–$250K in 2025 to fund development, marketing, and operations. We project $115K revenue in Year 1 (2026), $2,451K in Year 2 (2027), and a $5M valuation exit by Q3 2027 through acquisition by facilities management firms like Cintas or Kimberly-Clark.
+
+## Market Opportunity
+- **Problem**: 62% of Americans prioritize clean restrooms when choosing businesses, yet reliable options are hard to find, and businesses lack real-time feedback and location-based engagement tools.
+- **Solution**: Kleenest connects users to QR-certified restrooms via a gamified app with personalized geo-fencing and equips businesses with analytics dashboards, onboarding wizards, feedback loops, and geo-fenced promotions to improve cleanliness and customer satisfaction.
+- **Market Size**: The U.S. restroom services market is valued at $1.8B. Kleenest targets 500K B2C users ($1,550K revenue) and 750 B2B clients ($750K revenue) by Q2 2028, capturing a niche in urban markets.
+
+## Product
+Kleenest delivers a dual-sided platform:
+- **Users**:
+  - Interactive map with QR-certified restroom markers.
+  - Gamified QR scanning (15 points/scan, 20 points/share, 10 points/comment vote).
+  - Features: Comment ratings, cleanliness alerts, social sharing, awards spotlight.
+  - **Enhanced Geo-Fencing**:
+    - **Personalized Notifications**: Tailored alerts based on user preferences (e.g., accessibility, baby-changing) and behavior.
+    - **Geo-Fenced Promotions**: Time-sensitive rewards (e.g., bonus points for QR scans) within business geo-fences.
+    - **Dynamic Geo-Fences**: Automatically adjusted radii based on business type and user density for optimal engagement.
+- **Businesses**:
+  - Analytics dashboard for QR scan and geo-fence trigger data (premium only).
+  - QR kits ($100) for restroom certification.
+  - Premium subscriptions ($25/month) with advanced analytics, ads, and customizable promotions.
+  - **New Features**:
+    - **Business Onboarding Wizard**: A 3-step form (business info, QR kit purchase, subscription selection) to streamline signup, targeting 750 business conversions by Q2 2028.
+    - **User Feedback Loop**: Allows users to add comments to QR scans, with businesses responding via the dashboard, enhancing the “Kleenest Certified Clean” awards program and driving $15K in premium upgrades.
+- **Tech Stack**: React Native, Firebase, Stripe, Expo, Firebase ML.
+
+## Business Model
+- **B2C Revenue**: $2.99/month premium user subscriptions, targeting $1,550K by Year 2.
+- **B2B Revenue**:
+  - $25/month premium subscriptions with geo-fence analytics and promotions.
+  - $100 QR kits.
+  - $50 annual certification fees.
+  - Total B2B: $750K by Year 2.
+- **Ads and Licensing**: Targeted ads and data licensing (geo-fence insights), contributing $151K by Year 2.
+- **Projected Revenue**:
+  - Year 1 (2026): $115K.
+  - Year 2 (2027): $2,451K.
+  - Year 3 (2028): $5,612K.
+
+## Go-to-Market Strategy
+- **Q2 2026 Beta (St. Louis)**:
+  - Target: 6K users, 100 businesses.
+  - Revenue: $56K ($26K subscriptions, $25K QR kits, $5K ads).
+  - Strategy: Local partnerships (restaurants, cafes), social media campaigns, geo-fenced promotions, awards spotlight.
+- **Year 2 Expansion (2027)**:
+  - Expand to NYC, LA, Chicago, Houston.
+  - Target: 75K users, 750 businesses.
+  - Revenue: $2,451K ($1,550K B2C, $750K B2B, $151K ads).
+- **Marketing**:
+  - $22K budget for social media ads (Instagram, TikTok) and geo-targeted campaigns.
+  - Events and partnerships with hospitality associations.
+  - Leverage user-generated content from QR scan shares and geo-fenced rewards.
+
+## Financial Projections
+- **Year 1 (2026)**:
+  - Revenue: $115K.
+  - Expenses: $157K (development, marketing, operations).
+  - Net: -$42K.
+- **Year 2 (2027)**:
+  - Revenue: $2,451K.
+  - Expenses: $1,250K (scaling, hiring, marketing).
+  - Net: $1,201K.
+- **Year 3 (2028)**:
+  - Revenue: $5,612K.
+  - Expenses: $2,600K (national expansion, tech upgrades).
+  - Net: $3,012K.
+- **Exit**: $5M valuation by Q3 2027, driven by acquisition interest from facilities management or hospitality firms.
+
+## Funding
+- **Raise**: $200K–$250K in 2025.
+  - $150K: SBA loan (7-year repayment at 6% interest).
+  - $100K: Angel investors (5–6% equity at $2M pre-money valuation).
+  - $25K–$50K: Friends/family or crowdfunding (rewards-based).
+- **Use of Funds**:
+  - $137K: App development (Stripe integration, onboarding wizard, feedback loop, enhanced geo-fencing, multi-language support, accessibility).
+  - $22K: Marketing (social media, geo-targeted campaigns).
+  - $5K: QR kit production.
+  - $25K: Operations (legal, hosting, support).
+  - $36K–$86K: Buffer for contingencies.
+
+## Team
+- **Founder**: [Your Name], experienced in [your background, e.g., tech entrepreneurship or hospitality].
+- **Advisors**: Recruiting hospitality, tech, and location-based marketing experts (Q4 2025).
+- **Future Hires**:
+  - CTO for scalability and ML integration (post-funding).
+  - Marketing lead for geo-targeted campaigns.
+
+## Milestones
+- **Q4 2025**: Complete MVP with onboarding wizard, feedback loop, enhanced geo-fencing, and Stripe payments.
+- **Q2 2026**: Launch St. Louis beta with 6K users and 100 businesses.
+- **Q2 2027**: Expand to 4 additional cities, reaching 75K users and 750 businesses.
+- **Q3 2027**: Achieve $5M exit or secure Series A funding.
+
+## Risks and Mitigation
+- **Low Adoption**:
+  - **Risk**: Slow user or business signup.
+  - **Mitigation**: Gamification, awards spotlight, personalized geo-fenced notifications, and streamlined onboarding wizard to boost engagement.
+- **Competition**:
+  - **Risk**: Existing apps or new entrants.
+  - **Mitigation**: Differentiate with QR certification, feedback loop, and advanced geo-fencing (promotions, analytics).
+- **Technical Stability**:
+  - **Risk**: Bugs or downtime during beta.
+  - **Mitigation**: Allocate $12K for error handling, testing, ML optimization, and privacy measures (e.g., GDPR compliance).

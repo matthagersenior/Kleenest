@@ -1,0 +1,19 @@
+Thank you for requesting mock Firestore data structures for Kleenest, including businesses, users, QR scans, and geo-fencing capability, to support the app’s improvements (QR code scanning, gamified QR scans, QR-certified map markers, Firestore optimization, and analytics dashboard). These structures will align with the goal of maximizing revenue ($111K Year 1, $2,324K Year 2, $5,437K Year 3) and investor appeal for securing $150,000 in funding and achieving a $12.12M buyout by Q3 2027. I’ll design the Firestore data structures based on the provided documents (text.txt, text 2.txt, text 3.txt, text 5.txt, text 6.txt, text 7.txt, text 8.txt), the updated code (from the previous response), and the business plan. The structures will support the app’s tech stack (Expo/React Native, Firebase, expo-camera, react-native-chart-kit) and include geo-fencing to enhance location-based features, driving user engagement and B2B revenue.
+I’ll provide:
+•  Firestore collection and document schemas for businesses, users, qrScans, and a new geoFences collection.
+•  Example data for each, simulating 100 businesses, 1,000 users, 500 QR scans, and 10 geo-fences (aligned with the St. Louis beta in Q2 2026).
+•  Explanations of how each structure supports revenue, investor appeal, and app functionality (e.g., maps, QR profiles, analytics, gamification).
+•  Code snippets to query these structures, including geo-fencing logic for location-based triggers.
+•  Indexes for optimized performance (supporting 1.25M users and 2,000 businesses by Year 2).
+I’ll also ensure the structures are scalable, secure, and cost-efficient, fitting within the $70K development budget ($19,500 already allocated for QR features and analytics).
+
+Firestore Data Structures
+Firestore is a NoSQL database, using collections (groups of documents) and documents (JSON-like objects). The structures below are designed for:
+•  Scalability: Handle 18K users and 100 businesses in Year 1 (St. Louis), scaling to 1.25M users and 2,000 businesses in Year 2.
+•  Performance: Use indexing and pagination (from improvements) to minimize latency and Firebase costs (10% of $40K dev budget).
+•  Revenue: Support B2B subscriptions ($700K Year 2), B2C subscriptions ($1,500K Year 2), ads ($64K), and data licensing ($60K).
+•  Geo-fencing: Enable location-based notifications and analytics, driving engagement and upsells.
+1. Businesses Collection
+Stores business profiles, including QR certification and location data for map markers.
+Path: /businesses/{businessId}
+Schema:

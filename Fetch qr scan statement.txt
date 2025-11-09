@@ -1,0 +1,4 @@
+Revenue Impact: Displays yellow QR markers, driving $180K from 500 premium businesses.
+￼
+2. Fetch QR Scans for BusinessDashboard
+Loads scan data for analytics charts.
