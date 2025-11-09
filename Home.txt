@@ -1,0 +1,190 @@
+// src/screens/HomeScreen.js
+import React, { useState, useEffect } from 'react';
+import { View, Text, Button, FlatList, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { auth, db } from '../firebaseConfig';
+import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
+import useGeoFencing from '../utils/geoFencing';
+import GeoFenceNotification from '../components/GeoFenceNotification';
+
+const HomeScreen = ({ navigation }) => {
+  const [user, setUser] = useState(null);
+  const [ads, setAds] = useState([]);
+  const [topBusiness, setTopBusiness] = useState(null);
+  const [nearby, setNearby] = useState([]);
+  const { checkGeoFences, notification, setNotification } = useGeoFencing(auth.currentUser?.uid);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const currentUser = auth.currentUser;
+      if (!currentUser) return;
+
+      // Fetch user
+      const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+      setUser(userDoc.data());
+
+      // Fetch ads
+      const adsSnap = await getDocs(collection(db, 'ads'));
+      setAds(adsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+
+      // Fetch top business
+      const businessesSnap = await getDocs(collection(db, 'businesses'));
+      const businesses = businessesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const awarded = businesses.filter(b => b.awardStatus === 'Gold' || b.awardStatus === 'Silver');
+      setTopBusiness(awarded[0]);
+
+      // Fetch nearby restrooms (mock, use geoFencing.js in production)
+      setNearby(businesses.slice(0, 3).map(b => ({
+        ...b,
+        distance: (Math.random() * 1).toFixed(1),
+      })));
+    };
+    fetchData();
+    checkGeoFences();
+  }, []);
+
+  const renderAd = ({ item }) => (
+    <TouchableOpacity
+      style={styles.ad}
+      onPress={() => navigation.navigate('Details', { businessId: item.businessId })}
+    >
+      <Text style={styles.adText}>{item.businessName}</Text>
+      <Text style={[styles.adRating, { color: item.rating >= 4.5 ? 'green' : 'orange' }]}>
+        {item.rating} stars
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const renderNearby = ({ item }) => (
+    <View style={styles.item}>
+      <Text>{item.name} ({item.distance}mi, {item.cleanlinessScore || 'N/A'}/5)</Text>
+      <Button
+        title="View"
+        onPress={() => navigation.navigate('Details', { businessId: item.id })}
+        color="#007bff"
+      />
+    </View>
+  );
+
+  const handleReferral = () => {
+    // Mock sharing (use expo-sharing in production)
+    alert('Share your referral link: kleen.est/refer/' + user?.uid);
+  };
+
+  if (!user) return <Text style={styles.loading}>Loading...</Text>;
+
+  return (
+    <ScrollView style={styles.container}>
+      <Text style={styles.title}>Kleenest</Text>
+      <Text style={styles.greeting}>Hi, {user.name || 'Guest'}! Find a clean restroom!</Text>
+
+      {/* Targeted Ads */}
+      <Text style={styles.section}>Featured Businesses</Text>
+      <FlatList
+        horizontal
+        data={ads}
+        renderItem={renderAd}
+        keyExtractor={item => item.id}
+        style={styles.list}
+      />
+
+      {/* Leaderboard & Awards */}
+      <Text style={styles.section}>Leaderboard & Awards</Text>
+      <View style={styles.awards}>
+        <View style={styles.awardBox}>
+          <Text>Your Latest: {user.gamificationUpdates?.[0]?.update || 'No awards'} 🏅</Text>
+          <Button
+            title="View Profile"
+            onPress={() => navigation.navigate('Profile')}
+            color="#007bff"
+          />
+        </View>
+        <View style={styles.awardBox}>
+          {topBusiness ? (
+            <>
+              <Text>Top: {topBusiness.name} – {topBusiness.awardStatus} 🥇</Text>
+              <Button
+                title="View Leaderboard"
+                onPress={() => navigation.navigate('Leaderboard')}
+                color="#007bff"
+              />
+            </>
+          ) : (
+            <Text>No winners yet.</Text>
+          )}
+        </View>
+      </View>
+
+      {/* Nearby Restrooms */}
+      <Text style={styles.section}>Nearby Restrooms</Text>
+      <FlatList
+        data={nearby}
+        renderItem={renderNearby}
+        keyExtractor={item => item.id}
+        style={styles.list}
+      />
+
+      {/* Gamification Highlights */}
+      <Text style={styles.section}>Your Progress</Text>
+      <Text style={styles.item}>Points: {user.points || 0}</Text>
+      <Text style={styles.item}>Badges: {user.badges?.join(', ') || 'None'}</Text>
+
+      {/* Recent Activity */}
+      <Text style={styles.section}>Recent Activity</Text>
+      {user.recentActivity?.length ? (
+        user.recentActivity.map((act, i) => (
+          <Text key={i} style={styles.item}>{act.action} ({act.timestamp})</Text>
+        ))
+      ) : (
+        <Text style={styles.item}>No recent activity.</Text>
+      )}
+
+      {/* Favorite Restrooms */}
+      <Text style={styles.section}>Your Favorites</Text>
+      {user.favorites?.length ? (
+        user.favorites.map((id, i) => (
+          <View key={i} style={styles.item}>
+            <Text>Joe's Cafe – 4.8 stars</Text>
+            <Button
+              title="Go to Map"
+              onPress={() => navigation.navigate('Map')}
+              color="#007bff"
+            />
+          </View>
+        ))
+      ) : (
+        <Text style={styles.item}>No favorites yet.</Text>
+      )}
+
+      {/* Referral Program */}
+      <Text style={styles.section}>Refer & Earn</Text>
+      <Text style={styles.item}>Invite friends, earn 50 points!</Text>
+      <Button title="Share Referral Link" onPress={handleReferral} color="#28a745" />
+
+      <GeoFenceNotification
+        visible={notification.visible}
+        message={notification.message}
+        points={notification.points}
+        businessId={notification.businessId}
+        onClose={() => setNotification({ visible: false, message: '', businessId: '' })}
+        onScan={(businessId) => navigation.navigate('Details', { businessId })}
+      />
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  title: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', marginVertical: 16 },
+  greeting: { fontSize: 18, marginBottom: 16 },
+  section: { fontSize: 16, fontWeight: '600', marginVertical: 8 },
+  list: { marginBottom: 16 },
+  ad: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#ccc', borderRadius: 5, padding: 10, marginRight: 10 },
+  adText: { fontSize: 14 },
+  adRating: { fontSize: 12, marginVertical: 5 },
+  awards: { flexDirection: 'row', gap: 10, marginBottom: 16 },
+  awardBox: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 5, padding: 10 },
+  item: { fontSize: 14, marginBottom: 8 },
+  loading: { fontSize: 16, textAlign: 'center', marginTop: 20 },
+});
+
+export default HomeScreen;

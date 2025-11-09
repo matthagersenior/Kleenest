@@ -1,0 +1,71 @@
+// src/screens/MapsScreen.js
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TextInput, Button, Alert } from 'react-native';
+import MapView, { Marker, Circle, Polyline } from 'react-native-maps';
+import { auth, db } from '../firebaseConfig';
+import useGeoFencing from '../utils/geoFencing';
+import GeoFenceNotification from '../components/GeoFenceNotification';
+import MapboxNavigation from '@mapbox/mapbox-sdk/services/navigation';
+import { getCurrentPositionAsync } from 'expo-location';
+
+const MapsScreen = ({ navigation }) => {
+  const [businesses, setBusinesses] = useState([]);
+  const [userLocation, setUserLocation] = useState({ latitude: 38.6270, longitude: -90.1994 });
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [isPremium, setIsPremium] = useState(false);
+  const [route, setRoute] = useState(null);
+  const { checkGeoFences, notification, setNotification } = useGeoFencing(auth.currentUser?.uid);
+  const mapbox = new MapboxNavigation({ accessToken: 'YOUR_MAPBOX_ACCESS_TOKEN' });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const snap = await db.collection('businesses').get();
+      setBusinesses(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      if (auth.currentUser) {
+        const userDoc = await db.collection('users').doc(auth.currentUser.uid).get();
+        setIsPremium(userDoc.data()?.premiumStatus || false);
+      }
+      const { coords } = await getCurrentPositionAsync();
+      setUserLocation({ latitude: coords.latitude, longitude: coords.longitude });
+      checkGeoFences();
+    };
+    fetchData();
+  }, []);
+
+  const filteredBusinesses = businesses.filter(b => {
+    if (search && !b.name.toLowerCase().includes(search.toLowerCase())) return false;
+    if (filter === 'Gold' && b.awardStatus !== 'Gold') return false;
+    if (filter === 'Silver' && b.awardStatus !== 'Silver') return false;
+    if (filter === 'Accessible' && !b.amenities?.includes('accessible')) return false;
+    return true;
+  });
+
+  const nearby = businesses
+    .slice(0, 3)
+    .map(b => ({ ...b, distance: (Math.random() * 1).toFixed(1) }));
+
+  const startNavigation = async (destination) => {
+    if (!isPremium) {
+      Alert.alert('Premium Feature', 'Turn-by-turn navigation requires a premium subscription ($2.99/month or $25/year).', [
+        { text: 'Upgrade', onPress: () => navigation.navigate('Subscription') },
+        { text: 'Cancel' },
+      ]);
+      return;
+    }
+
+    try {
+      const response = await mapbox.getDirections({
+        waypoints: [
+          { coordinates: [userLocation.longitude, userLocation.latitude] },
+          { coordinates: [destination.lng, destination.lat] },
+        ],
+        profile: 'walking', // Changed to walking for restroom proximity
+        geometries: 'geojson',
+        voiceInstructions: true,
+        bannerInstructions: true,
+        offline: true,
+      });
+
+      setRoute(response.body.routes[0]);
+      Alert.alert('Navigation

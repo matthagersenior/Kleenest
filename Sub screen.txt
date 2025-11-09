@@ -1,0 +1,97 @@
+// src/screens/SubscriptionScreen.js
+import React, { useState } from 'react';
+import { View, Text, Button, StyleSheet, Alert } from 'react-native';
+import { auth, db } from '../firebaseConfig';
+import stripe from 'stripe-client'; // Stripe for React Native
+
+const SubscriptionScreen = ({ navigation }) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleSubscription = async (plan) => {
+    if (!auth.currentUser) {
+      Alert.alert('Error', 'Please log in to subscribe.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // Mock Stripe payment (replace with actual Stripe integration)
+      const paymentIntent = await stripe.createPaymentIntent({
+        amount: plan === 'monthly' ? 299 : 2500, // $2.99 or $25 in cents
+        currency: 'usd',
+        customer: auth.currentUser.uid,
+      });
+
+      // Update Firestore
+      await db.collection('users').doc(auth.currentUser.uid).update({
+        premiumStatus: true,
+        subscriptionPlan: plan,
+        subscriptionStart: new Date(),
+      });
+
+      Alert.alert('Success', `Subscribed to ${plan === 'monthly' ? '$2.99/month' : '$25/year'} plan!`);
+      navigation.goBack();
+    } catch (error) {
+      console.error('Subscription Error:', error);
+      Alert.alert('Error', 'Failed to process subscription.');
+    }
+    setLoading(false);
+  };
+
+  const handleRestore = async () => {
+    // Mock restore (implement with Stripe API)
+    Alert.alert('Restore Purchases', 'Checking subscriptions...');
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Go Premium with Kleenest</Text>
+      <View style={styles.benefits}>
+        <Text style={styles.benefit}>🚗 Turn-by-Turn Navigation</Text>
+        <Text style={styles.benefit}>🌍 Offline Maps</Text>
+        <Text style={styles.benefit}>🚫 Ad-Free Experience</Text>
+        <Text style={styles.benefit}>🔔 Priority Notifications</Text>
+      </View>
+      <Text style={styles.section}>Choose Your Plan</Text>
+      <Button
+        title="$2.99/month"
+        onPress={() => handleSubscription('monthly')}
+        color="#007bff"
+        disabled={loading}
+      />
+      <Button
+        title="$25/year (Save ~30%)"
+        onPress={() => handleSubscription('yearly')}
+        color="#007bff"
+        disabled={loading}
+      />
+      <Button
+        title="Start 7-Day Free Trial"
+        onPress={() => handleSubscription('trial')}
+        color="#28a745"
+        disabled={loading}
+      />
+      <Button
+        title="Restore Purchases"
+        onPress={handleRestore}
+        color="#007bff"
+        disabled={loading}
+      />
+      <Button
+        title="Back"
+        onPress={() => navigation.goBack()}
+        color="#ccc"
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 16, backgroundColor: '#fff' },
+  title: { fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginVertical: 20 },
+  benefits: { marginBottom: 20 },
+  benefit: { fontSize: 16, marginBottom: 8 },
+  section: { fontSize: 18, fontWeight: '600', marginVertical: 10 },
+});
+
+export default SubscriptionScreen;

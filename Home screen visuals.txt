@@ -1,0 +1,19 @@
++------------------------------------+
+|           Kleenest                 |
++------------------------------------+
+| Hi, John! Find a clean restroom!   |
+| Ads: [Cafe XYZ 4.8★] [Shop DEF] > |
+| Leaderboard & Awards:             |
+| - You: QR Scout 🏅                |
+| - Top: Cafe XYZ – Gold 🥇         |
+| [View Leaderboard]                |
+| Nearby:                           |
+| - Cafe XYZ (0.2mi, 4.5/5) [View]  |
+| Gamification: 150 pts, 5 scans    |
+| Recent: Scanned QR at Cafe XYZ    |
+| Favorites: Joe's Cafe 4.8★ [Map]  |
+| Refer: Invite friends, get 50 pts |
+| [Share Referral Link]             |
++------------------------------------+
+| Home | Map | Details | Profile | Bus|
++------------------------------------+

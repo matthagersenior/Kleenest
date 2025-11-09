@@ -1,0 +1,91 @@
+Okay, let's outline the complete app layout for Kleenest, detailing the structure and key elements of each tab.
+Kleenest App Layout
+The app employs a tab-based navigation, providing users with quick access to its core functionalities.
+1. Home Tab
+ * Purpose: The central hub for user engagement, announcements, and personalized content.
+ * Key Elements:
+   * Header:
+     * App title ("Kleenest") and/or logo.
+     * User profile icon (leading to the Profile Tab).
+   * Announcements/Promotions:
+     * Featured business promotions or advertisements (for premium business users).
+     * Important app updates or announcements.
+   * User Activity Feed:
+     * Recent user check-ins or reviews.
+     * Community updates or trends.
+   * Nearby Services:
+     * Quick links or suggestions for nearby restroom locations.
+   * Gamification:
+     * Display of user points, badges, or leaderboard rankings.
+     * Prompts to encourage user participation (e.g., "Rate a restroom").
+   * Bottom Navigation:
+     * Icons for the five core tabs: Home, Maps, Details, Profile, and Business (the Business tab is only visible to business users).
+2. Maps Tab
+ * Purpose: The primary function of the app, enabling users to find restrooms.
+ * Key Elements:
+   * Map View:
+     * Interactive map (e.g., Google Maps) displaying the user's location and nearby restrooms.
+     * Restroom markers with distinct icons.
+   * Search Bar:
+     * Field for users to search for specific locations, addresses, or business names.
+   * Filters:
+     * Button or section to access restroom filters.
+     * MVP Filters (always visible):
+       * ADA Accessible: Toggle to show only accessible restrooms.
+       * Baby Changing: Toggle to show restrooms with baby-changing facilities.
+     * Premium Filters (for subscribers):
+       * Cleanliness Rating: Filter by user-submitted ratings.
+       * Amenities: Filter by a wider range of amenities.
+   * Restroom Information:
+     * Callouts: Tapping a marker displays a brief overview (name, address, rating).
+     * Restroom List: An optional list view of nearby restrooms.
+   * Navigation (Premium):
+     * Route drawing and turn-by-turn navigation to selected restroom.
+3. Details Tab
+ * Purpose: Provide comprehensive information about a selected restroom.
+ * Key Elements:
+   * Restroom Header:
+     * Restroom name and address.
+   * Amenities:
+     * List of available amenities (ADA accessible, baby changing, etc.).
+   * Ratings and Reviews:
+     * Average cleanliness rating.
+     * User comments and reviews.
+   * Photos:
+     * User-uploaded photos of the restroom (premium users can upload).
+   * Business Information:
+     * Business name and contact details.
+     * Business response to reviews (for business users).
+   * Ads:
+     * Targeted business advertisements (for premium business users).
+4. Profile Tab
+ * Purpose: User account management and personalized settings.
+ * Key Elements:
+   * User Information:
+     * Name, profile picture, and contact details.
+   * Settings:
+     * App preferences (notifications, map settings, etc.).
+     * Subscription management.
+   * Achievements:
+     * Display of earned badges, points, or leaderboard ranking.
+   * History:
+     * List of previously visited restrooms.
+     * Option to save preferred locations (premium).
+5. Business Dashboard (Business Users Only)
+ * Purpose: Tools for businesses to manage their listings and engage with users.
+ * Key Elements:
+   * Listing Management:
+     * Claim or manage restroom listings.
+     * Update amenities and details.
+   * Analytics:
+     * Data on user visits, dwell time, and other metrics.
+     * User feedback and ratings.
+   * Advertisement Management:
+     * Create and edit targeted ads.
+     * Control ad parameters and display.
+   * QR Code Management:
+     * Generate and manage QR codes for restroom locations.
+     * Order "Kleenest" stickers.
+   * Subscription Management:
+     * Manage business subscription and payment details.
+This comprehensive breakdown provides a clear vision of the Kleenest app's layout and functionality.

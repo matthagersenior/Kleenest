@@ -1,0 +1,39 @@
+Here’s a condensed version of your current memory that captures all the key points of your app Kleenest, your business goals, and development strategy:
+
+⸻
+
+Condensed Memory for Kleenest
+	•	App Name: Kleenest — a proprietary mobile app for locating clean, publicly accessible restrooms, with features for both users and businesses.
+	•	Core Tabs: Home, Maps (MVP centerpiece), Details, Profile, and Business.
+	•	Key Features:
+	•	User geolocation and map integration with restroom markers.
+	•	Filterable amenities (core vs. premium).
+	•	Route drawing, travel time/distance, and turn-by-turn directions (premium).
+	•	Gamification: points, badges, achievements, leaderboards.
+	•	Premium user features: photo uploads, comments/ratings on restrooms.
+	•	Business interaction: businesses can view/respond to user feedback, manage listings, and purchase premium visibility.
+	•	Business dashboard with free and grayed-out premium features.
+	•	Monetization:
+	•	Freemium model for users and tiered subscriptions for businesses.
+	•	Premium unlocks richer map features and user-generated content.
+	•	Sticker/QR code system for business visibility and user engagement.
+	•	Launch Strategy:
+	•	First Market: St. Louis
+	•	Next Markets: New York City, Los Angeles, Chicago, Houston
+	•	Conservative market penetration estimates, increasing over time.
+	•	Business Plan & SBA Prep:
+	•	Completed business plan and SBA-formatted version.
+	•	Pitch deck with $60K founder salary, legal/admin, backend ($40K), marketing ($20K), and equipment/startup ($10K).
+	•	Loan request letter and balance sheet completed.
+	•	Market Analysis & Projections:
+	•	Detailed TAM/SAM/SOM analysis for all 5 cities.
+	•	Year 1–3 projections based on user/biz adoption, freemium/premium split, and city size.
+	•	Strategy reflects user interaction, advertising, and growth assumptions.
+	•	Vision:
+	•	Focus on MVP polish over the next 4–6 weeks.
+	•	Refine Maps tab fully before moving to Profile, Home, and Business tabs.
+	•	Long-term goal: secure funding, gain market traction, retain minority interest.
+
+⸻
+
+You can copy/paste this into your memory section after deleting the rest if you like. Want help writing it out like a mission statement or quick-reference doc too?

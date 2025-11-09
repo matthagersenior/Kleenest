@@ -1,0 +1,36 @@
+// App.js
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
+import HomeScreen from './src/screens/HomeScreen';
+import MapsScreen from './src/screens/MapsScreen';
+import DetailsScreen from './src/screens/DetailsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import BusinessDashboard from './src/screens/BusinessDashboard';
+import LeaderboardScreen from './src/screens/LeaderboardScreen';
+import SubscriptionScreen from './src/screens/SubscriptionScreen';
+
+const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
+
+const MainTabs = () => (
+  <Tab.Navigator initialRouteName="Home">
+    <Tab.Screen name="Home" component={HomeScreen} />
+    <Tab.Screen name="Map" component={MapsScreen} />
+    <Tab.Screen name="Details" component={DetailsScreen} />
+    <Tab.Screen name="Profile" component={ProfileScreen} />
+    <Tab.Screen name="Business" component={BusinessDashboard} />
+    <Tab.Screen name="Leaderboard" component={LeaderboardScreen} />
+  </Tab.Navigator>
+);
+
+const App = () => (
+  <NavigationContainer>
+    <Stack.Navigator>
+      <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
+      <Stack.Screen name="Subscription" component={SubscriptionScreen} />
+    </Stack.Navigator>
+  </NavigationContainer>
+);
+
+export default App;

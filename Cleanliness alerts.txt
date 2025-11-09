@@ -1,0 +1,75 @@
+// src/utils/cleanlinessAlerts.js
+import { db } from '../firebaseConfig';
+import * as Notifications from 'expo-notifications';
+
+const checkCleanlinessAlerts = async (businessId, userLocation) => {
+  try {
+    const businessDoc = await db.collection('businesses').doc(businessId).get();
+    const { cleanlinessScore, name } = businessDoc.data();
+
+    if (cleanlinessScore < 3) {
+      const alertId = `alert${Date.now()}`;
+      await db
+        .collection('businesses')
+        .doc(businessId)
+        .collection('cleanlinessAlerts')
+        .doc(alertId)
+        .set({
+          id: alertId,
+          businessId,
+          cleanlinessScore,
+          timestamp: new Date(),
+          triggeredBy: 'system',
+          resolved: false,
+        });
+
+      const distance = getDistance(
+        userLocation,
+        { latitude: businessDoc.data().lat, longitude: businessDoc.data().lng }
+      );
+
+      if (distance <= 100) {
+        await sendPushNotification(
+          `Low cleanliness at ${name}! Scan QR to verify and earn 15 points.`
+        );
+      }
+    }
+  } catch (error) {
+    console.error('Error checking cleanliness:', error);
+  }
+};
+
+const resolveAlert = async (businessId, alertId) => {
+  await db
+    .collection('businesses')
+    .doc(businessId)
+    .collection('cleanlinessAlerts')
+    .doc(alertId)
+    .update({ resolved: true });
+};
+
+const getDistance = (point1, point2) => {
+  const R = 6371e3;
+  const φ1 = (point1.latitude * Math.PI) / 180;
+  const φ2 = (point2.latitude * Math.PI) / 180;
+  const Δφ = ((point2.latitude - point1.latitude) * Math.PI) / 180;
+  const Δλ = ((point2.longitude - point1.longitude) * Math.PI) / 180;
+
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+};
+
+const sendPushNotification = async (message) => {
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Kleenest Cleanliness Alert',
+      body: message,
+    },
+    trigger: null,
+  });
+};
+
+export { checkCleanlinessAlerts, resolveAlert };

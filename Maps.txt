@@ -1,0 +1,136 @@
+// src/screens/MapsScreen.js
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ActivityIndicator, Button } from 'react-native';
+import MapView, { Marker, Callout } from 'react-native-maps';
+import { BarCodeScanner } from 'expo-camera';
+import { Badge } from 'react-native-elements';
+import { db } from '../firebaseConfig';
+import { useNavigation } from '@react-navigation/native';
+
+const MapsScreen = () => {
+  const [businesses, setBusinesses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [scanning, setScanning] = useState(false);
+  const [filter, setFilter] = useState('All');
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    const fetchBusinesses = async () => {
+      try {
+        const querySnapshot = await db
+          .collection('businesses')
+          .where('lat', '>=', 38.5)
+          .where('lat', '<=', 38.7)
+          .get();
+        const businessData = await Promise.all(
+          querySnapshot.docs.map(async doc => {
+            const ratingsSnap = await db
+              .collection('businesses')
+              .doc(doc.id)
+              .collection('ratings')
+              .get();
+            const avgRating = ratingsSnap.docs.length
+              ? ratingsSnap.docs.reduce((sum, r) => sum + r.data().score, 0) / ratingsSnap.docs.length
+              : 0;
+            return { id: doc.id, ...doc.data(), rating: avgRating };
+          })
+        );
+        setBusinesses(businessData);
+      } catch (error) {
+        console.error('Error fetching businesses:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchBusinesses();
+  }, []);
+
+  const handleBarCodeScanned = ({ data }) => {
+    setScanning(false);
+    navigation.navigate('Details', { id: data.split('/').pop() });
+  };
+
+  const filteredBusinesses = businesses.filter(business => {
+    if (filter === 'All') return true;
+    if (filter === 'QR-Certified') return business.qrCodeUrl;
+    if (filter === '3+ Stars') return business.rating >= 3;
+    if (filter === '4+ Stars') return business.rating >= 4;
+    return true;
+  });
+
+  if (loading) return <ActivityIndicator style={styles.loading} />;
+
+  return (
+    <View style={styles.container}>
+      {scanning ? (
+        <BarCodeScanner
+          onBarCodeScanned={handleBarCodeScanned}
+          style={StyleSheet.absoluteFillObject}
+        />
+      ) : (
+        <>
+          <View style={styles.filterContainer}>
+            {['All', '3+ Stars', '4+ Stars', 'QR-Certified'].map(f => (
+              <Button
+                key={f}
+                title={f}
+                onPress={() => setFilter(f)}
+                color={filter === f ? '#007bff' : '#ccc'}
+              />
+            ))}
+          </View>
+          <MapView
+            style={styles.map}
+            initialRegion={{
+              latitude: 38.6270,
+              longitude: -90.1994,
+              latitudeDelta: 0.0922,
+              longitudeDelta: 0.0421,
+            }}
+          >
+            {filteredBusinesses.map(business => (
+              <Marker
+                key={business.id}
+                coordinate={{ latitude: business.lat, longitude: business.lng }}
+                pinColor={
+                  business.qrCodeUrl ? 'yellow' :
+                  business.isPremium ? 'gold' :
+                  business.rating >= 4 ? 'green' : 'red'
+                }
+              >
+                <Callout
+                  onPress={() => navigation.navigate('Details', { id: business.id })}
+                >
+                  <View style={styles.callout}>
+                    <Text style={styles.calloutTitle}>{business.name}</Text>
+                    <Text>⭐ {business.rating || 'No ratings'}</Text>
+                    {business.isPremium && <Badge value="Sponsored" status="success" />}
+                    {business.qrCodeUrl && <Badge value="QR-Certified" status="primary" />}
+                    <Text>🚻 Amenities: {business.amenities?.join(', ')}</Text>
+                  </View>
+                </Callout>
+              </Marker>
+            ))}
+          </MapView>
+          <Button title="Scan QR" onPress={() => setScanning(true)} color="#007bff" />
+        </>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  loading: { flex: 1, justifyContent: 'center' },
+  filterContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    padding: 10,
+    backgroundColor: '#f5f5f5',
+  },
+  map: { flex: 1 },
+  callout: { padding: 8, minWidth: 200 },
+  calloutTitle: { fontWeight: 'bold', fontSize: 16 },
+});
+
+export default MapsScreen;

@@ -1,0 +1,51 @@
+App Name: Kleenest
+Type: Proprietary mobile app for finding clean, public restrooms with user and business functionality.
+
+Core Tabs
+	•	Home – General navigation and user prompts.
+	•	Maps (MVP) – Shows restrooms with filters and premium features.
+	•	Details – Restroom/business profiles with amenities, reviews, and photos.
+	•	Profile – User info, achievements, settings, subscription status.
+	•	Business – Business dashboard with ad features and restroom listing tools.
+
+Main Features
+	•	For Users:
+	•	Map-based search with user geolocation.
+	•	Filter restrooms by amenities (core vs. premium).
+	•	Route drawing, travel time, turn-by-turn navigation (premium).
+	•	Comment, rate, and upload photos (premium).
+	•	Points, badges, and leaderboards for gamification.
+	•	For Businesses:
+	•	Claim/manage listings.
+	•	Access to user engagement data.
+	•	Ability to respond to reviews/comments.
+	•	Visibility boosts via QR code & “K” sticker system.
+	•	Premium options for added features.
+
+Monetization
+	•	Freemium user model with upsell to premium.
+	•	Business subscriptions: free tier + paid premium options.
+	•	QR code promotions and map visibility.
+
+Launch Strategy
+	•	Markets: St. Louis, NYC, LA, Chicago, Houston.
+	•	Market analysis and projections created for each.
+	•	Conservative growth models built in.
+
+Business Plan & Funding
+	•	SBA-format business plan created.
+	•	Loan request letter and balance sheet complete.
+	•	Pitch deck includes:
+	•	$60,000 founder salary
+	•	$40,000 backend dev
+	•	$20,000 marketing
+	•	$10,000 legal/admin
+	•	$10,000 equipment/startup
+
+⸻
+
+Mission Statement Style Version
+
+Kleenest is a community-focused mobile app that helps people find the cleanest, most accessible restrooms wherever they are. With built-in maps, filters, user ratings, and business partnerships, Kleenest empowers users to navigate public spaces with confidence and convenience. The app offers premium features like navigation, restroom reviews, photo uploads, and gamified achievements to enhance engagement.
+
+At the same time, Kleenest provides local businesses with tools to increase foot traffic, manage their profiles, and promote their facilities. Through a smart freemium model and strategic expansion into five major markets—St. Louis, New York City, Los Angeles, Chicago, and Houston—Kleenest is positioned to grow as a trusted utility and profitable business platform.

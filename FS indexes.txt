@@ -1,0 +1,55 @@
+// firestore.indexes.json
+{
+  "fieldOverrides": [
+    {
+      "collectionGroup": "comments",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "qrScans",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "qrScans",
+      "fieldPath": "location",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "businesses",
+      "fieldPath": "lat",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "businesses",
+      "fieldPath": "lng",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "ratings",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "cleanlinessAlerts",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "cleanlinessAlerts",
+      "fieldPath": "resolved",
+      "indexes": [{ "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "commentRatings",
+      "fieldPath": "timestamp",
+      "indexes": [{ "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "commentRatings",
+      "fieldPath": "vote",
+      "indexes": [{ "order": "ASCENDING" }]
+    }
+  ]
+}
