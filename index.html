@@ -7,6 +7,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/mapbox-gl@2.15.0/dist/mapbox-gl.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/mapbox-gl@2.15.0/dist/mapbox-gl.css" rel="stylesheet" />
 <style>
   :root{
     --ink:#16211D;
@@ -26,6 +28,8 @@
     --green-tint:#E8F8F0;
     --purple:#8B5CF6;
     --purple-tint:#F3E8FF;
+    --orange:#FF8C42;
+    --orange-tint:#FFE5D0;
     --tile-line:#D8DFDC;
     --radius-sm:10px;
     --radius-md:16px;
@@ -42,7 +46,7 @@
     color:var(--ink);
     -webkit-font-smoothing:antialiased;
   }
-  button,input,textarea{font-family:inherit;}
+  button,input,textarea,select{font-family:inherit;}
   button{cursor:pointer;}
   h1,h2,h3,h4,p,ul{margin:0;}
   ul{padding:0;list-style:none;}
@@ -60,7 +64,6 @@
   .app-card{width:100%;max-width:1040px;background:var(--surface);box-shadow:var(--shadow-lg);}
   @media(min-width:769px){.app-shell{padding:32px 24px 32px;}.app-card{border-radius:var(--radius-lg);}}
 
-  /* ---- top nav (desktop) ---- */
   .top-nav{display:none;}
   @media(min-width:769px){
     .top-nav{
@@ -85,14 +88,13 @@
   .nav-btn:hover{background:var(--teal-tint);color:var(--teal-deep);}
   .nav-btn.active{background:var(--teal);color:#fff;}
 
-  /* ---- bottom nav (mobile) ---- */
   .bottom-nav{
     position:fixed;left:0;right:0;bottom:0;background:var(--surface);
     border-top:1px solid var(--tile-line);display:flex;justify-content:space-around;
     padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(22,33,29,.06);z-index:40;
   }
   @media(min-width:769px){.bottom-nav{display:none;}}
-  .bottom-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:12px;color:var(--ink-soft);}
+  .bottom-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:12px;color:var(--ink-soft);transition:all .15s;}
   .bottom-btn.active{color:var(--teal-deep);background:var(--teal-tint);}
   .bottom-btn .ic{font-size:1.15rem;}
   .bottom-btn .lb{font-size:.68rem;font-weight:600;}
@@ -114,15 +116,17 @@
   h2.page-title.brand-color{color:var(--teal-deep);}
   h3.section-title{font-size:1.05rem;font-weight:700;color:var(--ink);padding-top:6px;}
 
-  .card{background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);border:1px solid var(--tile-line);}
+  .card{background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);border:1px solid var(--tile-line);transition:all .15s;}
+  .card:hover{box-shadow:var(--shadow-md);}
   .card-pad{padding:18px;}
   .accent-card{border-left:4px solid var(--teal);background:var(--teal-tint);}
   .accent-card.blue{border-left-color:var(--blue);background:var(--blue-tint);}
   .accent-card.green{border-left-color:var(--green);background:var(--green-tint);}
-  .accent-card.purple{border-left-color:var(--purple);background:var(--purple-tint);}
+  .accent-card.orange{border-left-color:var(--orange);background:var(--orange-tint);}
 
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  .stat-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);}
+  .stat-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);transition:all .15s;cursor:pointer;}
+  .stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
   .stat-card .ic{font-size:1.3rem;}
   .stat-card .val{font-size:1.4rem;font-weight:800;margin-top:4px;}
   .stat-card .lb{font-size:.78rem;color:var(--ink-soft);font-weight:600;}
@@ -131,8 +135,8 @@
   .feed-item .who{font-weight:700;color:var(--teal-deep);}
   .feed-item p{font-size:.88rem;color:var(--ink-soft);}
 
-  .search-input{width:100%;padding:13px 14px;border:1px solid var(--tile-line);border-radius:var(--radius-sm);font-size:.95rem;background:var(--surface);}
-  .search-input:focus{border-color:var(--teal);outline:none;}
+  .search-input,.form-input{width:100%;padding:13px 14px;border:1px solid var(--tile-line);border-radius:var(--radius-sm);font-size:.95rem;background:var(--surface);transition:all .15s;}
+  .search-input:focus,.form-input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(14,124,107,.1);}
 
   .chip-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;}
   .chip{
@@ -144,19 +148,19 @@
   .chip.active{background:var(--teal);border-color:var(--teal);color:#fff;}
   .chip .lock{font-size:.75rem;opacity:.8;}
 
-  .map-placeholder{
-    position:relative;height:280px;border-radius:var(--radius-md);border:1px solid var(--tile-line);
-    overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, #f0faf7 0%, #e8f1f5 100%);
-  }
-  .map-placeholder .pin{position:absolute;font-size:1.8rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2));cursor:pointer;transition:transform .15s;}
-  .map-placeholder .pin:hover{transform:scale(1.2);}
-  .map-placeholder .cap{
-    position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:8px 16px;border-radius:999px;
-    font-size:.78rem;font-weight:700;color:var(--ink-soft);box-shadow:var(--shadow-md);
-  }
+  .map-container{position:relative;height:340px;border-radius:var(--radius-md);border:1px solid var(--tile-line);overflow:hidden;background:var(--porcelain);}
+  .map-container #map{width:100%;height:100%;}
+  .geo-btn{position:absolute;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;border:none;display:flex;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:var(--shadow-md);cursor:pointer;z-index:10;transition:all .15s;}
+  .geo-btn:hover{background:var(--teal-deep);transform:scale(1.08);}
+
+  .cleanliness-badge{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-weight:700;font-size:.85rem;}
+  .cleanliness-excellent{background:var(--green-tint);color:var(--green);}
+  .cleanliness-good{background:var(--teal-tint);color:var(--teal-deep);}
+  .cleanliness-fair{background:var(--orange-tint);color:var(--orange);}
+  .cleanliness-poor{background:var(--danger-tint);color:var(--danger);}
 
   .restroom-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:14px 16px;cursor:pointer;transition:all .15s;}
-  .restroom-item:hover{border-color:var(--teal);box-shadow:var(--shadow-md);}
+  .restroom-item:hover{border-color:var(--teal);box-shadow:var(--shadow-md);transform:translateX(4px);}
   .restroom-item .name{font-weight:700;font-size:.98rem;}
   .restroom-item .addr{font-size:.8rem;color:var(--ink-soft);margin-top:2px;}
   .restroom-item .badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
@@ -167,13 +171,14 @@
   .rating-tag .num{font-weight:800;color:var(--teal-deep);font-size:1.1rem;}
   .rating-tag .dist{font-size:.72rem;color:var(--ink-soft);}
 
-  .btn{border:none;border-radius:var(--radius-sm);padding:13px 18px;font-weight:700;font-size:.92rem;transition:filter .15s,background .15s;}
+  .btn{border:none;border-radius:var(--radius-sm);padding:13px 18px;font-weight:700;font-size:.92rem;transition:filter .15s,background .15s,transform .15s;}
+  .btn:active{transform:scale(0.98);}
   .btn-primary{background:var(--teal);color:#fff;}
   .btn-primary:hover{background:var(--teal-deep);}
   .btn-secondary{background:var(--blue);color:#fff;}
   .btn-secondary:hover{filter:brightness(.92);}
   .btn-success{background:var(--green);color:#fff;}
-  .btn-success:hover{filter:brightness(.92);}
+  .btn-success:hover{background:rgb(23,158,68);}
   .btn-ghost{background:var(--tile-line);color:var(--ink);}
   .btn-ghost:hover{filter:brightness(.96);}
   .btn-block{width:100%;}
@@ -182,19 +187,25 @@
   .amenity-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .amenity-grid li{display:flex;align-items:center;gap:8px;font-size:.88rem;}
 
-  .message-banner{padding:12px 14px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;}
-  .message-banner.ok{background:var(--teal-tint);color:var(--teal-deep);}
+  .message-banner{padding:12px 14px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;animation:slideIn .3s ease-out;}
+  .message-banner.ok{background:var(--green-tint);color:var(--green);}
   .message-banner.err{background:var(--danger-tint);color:var(--danger);}
   .message-banner.info{background:var(--blue-tint);color:var(--blue);}
+  @keyframes slideIn{from{transform:translateY(-10px);opacity:0;}to{transform:translateY(0);opacity:1;}}
 
-  .review-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-sm);padding:12px 14px;margin-top:10px;}
-  .review-card .top{display:flex;justify-content:space-between;font-weight:700;font-size:.88rem;}
+  .review-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-sm);padding:12px 14px;margin-top:10px;transition:all .15s;}
+  .review-card:hover{box-shadow:var(--shadow-md);}
+  .review-card .top{display:flex;justify-content:space-between;font-weight:700;font-size:.88rem;align-items:center;}
   .review-card .stars{color:var(--gold);font-size:.8rem;}
+  .review-card .actions{display:flex;gap:8px;}
+  .review-card .actions button{padding:4px 10px;font-size:.75rem;border-radius:6px;border:1px solid var(--tile-line);background:transparent;cursor:pointer;transition:all .15s;}
+  .review-card .actions button:hover{background:var(--tile-line);}
   .review-card p{font-size:.85rem;color:var(--ink-soft);margin-top:4px;}
   .review-empty{font-size:.85rem;color:var(--ink-soft);font-style:italic;}
 
-  .modal-overlay{position:fixed;inset:0;background:rgba(22,33,29,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60;}
-  .modal-box{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:420px;padding:22px;animation:slideUp .25s ease-out;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(22,33,29,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60;animation:fadeIn .2s ease-out;}
+  .modal-box{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:480px;padding:22px;animation:slideUp .25s ease-out;max-height:90vh;overflow-y:auto;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
   @keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
   .star-row{display:flex;gap:4px;margin:14px 0;}
   .star-row .star{font-size:2.1rem;color:var(--tile-line);cursor:pointer;transition:transform .15s;}
@@ -212,15 +223,16 @@
   .connection-row code{font-size:.72rem;background:var(--tile-line);padding:1px 6px;border-radius:4px;font-family:monospace;}
 
   .badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-  .trophy-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:14px 8px;text-align:center;transition:all .15s;}
-  .trophy-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+  .trophy-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:14px 8px;text-align:center;transition:all .15s;cursor:pointer;}
+  .trophy-card:hover{box-shadow:var(--shadow-md);transform:translateY(-4px);}
   .trophy-card .ic{font-size:1.5rem;}
   .trophy-card p{font-size:.72rem;font-weight:700;margin-top:4px;}
   .trophy-card.empty{border-style:dashed;color:var(--ink-soft);}
 
   .settings-list{border-radius:var(--radius-md);overflow:hidden;}
-  .settings-row{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid var(--tile-line);}
+  .settings-row{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid var(--tile-line);transition:all .15s;}
   .settings-row:last-child{border-bottom:none;}
+  .settings-row:hover{background:var(--porcelain);}
   .settings-row .t{font-weight:700;font-size:.92rem;}
   .settings-row .d{font-size:.78rem;color:var(--ink-soft);}
   .settings-row a.manage{font-size:.85rem;font-weight:700;color:var(--teal);cursor:pointer;}
@@ -229,6 +241,18 @@
   .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left .15s;}
   .switch.on::after{left:20px;}
 
+  .photo-gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .photo-item{position:relative;aspect-ratio:1;border-radius:var(--radius-md);overflow:hidden;background:var(--tile-line);cursor:pointer;transition:all .15s;}
+  .photo-item:hover{transform:scale(1.02);}
+  .photo-item img{width:100%;height:100%;object-fit:cover;}
+  .photo-item.placeholder{display:flex;align-items:center;justify-content:center;font-size:2.5rem;border:2px dashed var(--tile-line);}
+  .photo-item .delete-btn{position:absolute;top:8px;right:8px;width:32px;height:32px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:all .15s;}
+  .photo-item:hover .delete-btn{opacity:1;}
+
+  .check-in-card{background:linear-gradient(135deg, var(--green-tint) 0%, var(--teal-tint) 100%);border:1px solid var(--green);border-radius:var(--radius-md);padding:18px;text-align:center;}
+  .check-in-card h4{color:var(--green);font-size:1.1rem;margin-bottom:8px;}
+  .check-in-card p{font-size:.9rem;color:var(--ink-soft);margin-bottom:12px;}
+
   .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .dash-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);cursor:pointer;transition:all .15s;}
   .dash-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
@@ -236,19 +260,34 @@
   .dash-card h4{font-weight:700;font-size:.95rem;margin-top:4px;}
   .dash-card p{font-size:.78rem;color:var(--ink-soft);margin-top:2px;}
 
-  .feature-preview{background:linear-gradient(135deg, var(--purple-tint) 0%, var(--blue-tint) 100%);border:2px dashed var(--purple);border-radius:var(--radius-md);padding:18px;text-align:center;}
-  .feature-preview .label{font-size:.72rem;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.05em;}
-  .feature-preview .title{font-size:1.1rem;font-weight:800;color:var(--ink);margin-top:6px;}
-  .feature-preview .desc{font-size:.82rem;color:var(--ink-soft);margin-top:4px;}
+  .business-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .business-stat-item{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:16px;text-align:center;}
+  .business-stat-item .big{font-size:1.8rem;font-weight:800;color:var(--teal-deep);}
+  .business-stat-item .label{font-size:.78rem;color:var(--ink-soft);margin-top:4px;font-weight:600;}
+
+  .hours-form{display:grid;gap:12px;}
+  .hour-row{display:grid;grid-template-columns:100px 1fr 1fr;gap:8px;align-items:center;}
+  .hour-row label{font-weight:600;font-size:.9rem;}
+  .hour-row input{padding:8px 12px;border:1px solid var(--tile-line);border-radius:var(--radius-sm);}
+
+  .amenity-manager{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .amenity-checkbox{display:flex;align-items:center;gap:8px;padding:10px;background:var(--porcelain);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;}
+  .amenity-checkbox:hover{background:var(--tile-line);}
+  .amenity-checkbox input{cursor:pointer;}
 
   .loading-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
   .spinner{width:48px;height:48px;border-radius:50%;border:4px solid var(--tile-line);border-top-color:var(--teal);animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .loading-screen p{font-weight:600;color:var(--ink-soft);}
 
+  .tabs-row{display:flex;gap:12px;border-bottom:1px solid var(--tile-line);overflow-x:auto;}
+  .tab-button{padding:12px 16px;background:none;border:none;border-bottom:3px solid transparent;color:var(--ink-soft);font-weight:600;cursor:pointer;transition:all .15s;}
+  .tab-button.active{border-bottom-color:var(--teal);color:var(--teal-deep);}
+  .tab-button:hover{background:var(--porcelain);}
+
   @media (prefers-reduced-motion: reduce){
     .spinner{animation:none;}
-    *{transition:none !important;}
+    *{transition:none !important;animation:none !important;}
   }
 </style>
 </head>
@@ -284,7 +323,7 @@
 </script>
 
 <script type="text/babel" data-presets="react">
-const { useState, useEffect, useCallback } = React;
+const { useState, useEffect, useCallback, useRef } = React;
 
 const firebaseConfig = {
   apiKey: "YOUR_API_KEY",
@@ -296,6 +335,7 @@ const firebaseConfig = {
 };
 const FIREBASE_CONFIGURED = firebaseConfig.apiKey !== "YOUR_API_KEY";
 const NAMESPACE = "kleenest-app";
+const MAPBOX_TOKEN = "PLACEHOLDER_MAPBOX_API_TOKEN"; // Replace with actual Mapbox token
 
 function userDocRef(fb, userId, ...segments) {
   return fb.doc(fb.db, "artifacts", NAMESPACE, "users", userId, ...segments);
@@ -304,82 +344,117 @@ function publicCollectionRef(fb, name) {
   return fb.collection(fb.db, "artifacts", NAMESPACE, "public", "data", name);
 }
 
-/* ============ ENHANCED MOCK DATA ============ */
+/* ============ ENHANCED MOCK DATA WITH PHASE 1 FEATURES ============ */
 const mockRestroomData = [
   { 
     id: 'r1', 
     name: 'Clean Spot Cafe', 
     address: '456 Main St, Downtown', 
+    lat: 40.7128,
+    lng: -74.0060,
     rating: 4.8, 
     distance: '0.2 mi', 
     isPremium: true, 
     accessible: true, 
     changing: true, 
     verified: true,
+    cleanliness: 'excellent',
+    cleanlinessPct: 94,
+    lastCleanedTime: 120,
     amenities: ['Soap', 'Paper Towels', 'Hand Dryer', 'Mirrors', 'Ambient Lighting'],
-    hours: '6am - 10pm',
+    hours: { open: '6:00 AM', close: '10:00 PM' },
     reviews: 157,
-    lastCleaned: '2 hours ago'
+    photos: ['photo1.jpg', 'photo2.jpg'],
+    businessPhone: '(555) 234-5678',
+    owner: 'Clean Spot Cafe LLC'
   },
   { 
     id: 'r2', 
     name: 'Public Library West', 
     address: '100 Elm St, Arts District', 
+    lat: 40.7150,
+    lng: -74.0075,
     rating: 3.8, 
     distance: '0.5 mi', 
     isPremium: false, 
     accessible: true, 
     changing: false, 
     verified: true,
+    cleanliness: 'good',
+    cleanlinessPct: 78,
+    lastCleanedTime: 240,
     amenities: ['Soap', 'Air Dryer', 'Paper Towels'],
-    hours: '8am - 6pm',
+    hours: { open: '8:00 AM', close: '6:00 PM' },
     reviews: 89,
-    lastCleaned: '4 hours ago'
+    photos: [],
+    businessPhone: '(555) 234-5679',
+    owner: 'Public Library'
   },
   { 
     id: 'r3', 
     name: 'Transit Center Rest Area', 
     address: '789 Oak Ave, Transportation Hub', 
+    lat: 40.7100,
+    lng: -74.0090,
     rating: 2.9, 
     distance: '1.1 mi', 
     isPremium: false, 
     accessible: false, 
     changing: false, 
     verified: false,
+    cleanliness: 'fair',
+    cleanlinessPct: 55,
+    lastCleanedTime: 480,
     amenities: ['Soap'],
-    hours: '24/7',
+    hours: { open: '12:00 AM', close: '11:59 PM' },
     reviews: 42,
-    lastCleaned: '8 hours ago'
+    photos: [],
+    businessPhone: '(555) 234-5680',
+    owner: 'Transportation Authority'
   },
   { 
     id: 'r4', 
     name: 'Riverside Shopping Center', 
     address: '234 River Rd, Shopping District', 
+    lat: 40.7175,
+    lng: -74.0050,
     rating: 4.3, 
     distance: '0.8 mi', 
     isPremium: true, 
     accessible: true, 
     changing: true, 
     verified: true,
+    cleanliness: 'excellent',
+    cleanlinessPct: 89,
+    lastCleanedTime: 60,
     amenities: ['Soap', 'Hand Dryer', 'Paper Towels', 'Cologne', 'Seat Covers'],
-    hours: '7am - 11pm',
+    hours: { open: '7:00 AM', close: '11:00 PM' },
     reviews: 203,
-    lastCleaned: '1 hour ago'
+    photos: [],
+    businessPhone: '(555) 234-5681',
+    owner: 'Riverside Retail Group'
   },
   { 
     id: 'r5', 
     name: 'Health & Wellness Center', 
     address: '555 Wellness Ave, Medical District', 
+    lat: 40.7110,
+    lng: -74.0100,
     rating: 4.9, 
     distance: '1.3 mi', 
     isPremium: false, 
     accessible: true, 
     changing: true, 
     verified: true,
+    cleanliness: 'excellent',
+    cleanlinessPct: 96,
+    lastCleanedTime: 30,
     amenities: ['Soap', 'Paper Towels', 'Hand Dryer', 'Air Purifier', 'Luxury Amenities'],
-    hours: '6am - 9pm',
+    hours: { open: '6:00 AM', close: '9:00 PM' },
     reviews: 312,
-    lastCleaned: '30 minutes ago'
+    photos: [],
+    businessPhone: '(555) 234-5682',
+    owner: 'Wellness Corp'
   },
 ];
 
@@ -394,7 +469,24 @@ const initialProfile = {
   joinDate: 'Jan 2024',
   totalCheckIns: 47,
   totalReviews: 28,
+  userLocation: { lat: 40.7128, lng: -74.0060 },
 };
+
+/* ============ HELPER FUNCTIONS ============ */
+function getCleanlinessColor(pct) {
+  if (pct >= 85) return 'excellent';
+  if (pct >= 70) return 'good';
+  if (pct >= 50) return 'fair';
+  return 'poor';
+}
+
+function formatMinutes(mins) {
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
 
 /* ============ PRESENTATIONAL COMPONENTS ============ */
 const LoadingScreen = ({ message }) => (
@@ -404,8 +496,8 @@ const LoadingScreen = ({ message }) => (
   </div>
 );
 
-const StatCard = ({ icon, label, value }) => (
-  <div className="stat-card">
+const StatCard = ({ icon, label, value, onClick }) => (
+  <div className="stat-card" onClick={onClick}>
     <div className="ic">{icon}</div>
     <div className="val">{value}</div>
     <div className="lb">{label}</div>
@@ -419,42 +511,66 @@ const FilterButton = ({ label, isActive, onClick, isPremium, isPremiumUser }) =>
   </button>
 );
 
-const RestroomListItem = ({ restroom, selectRestroom }) => (
-  <button className="restroom-item" onClick={() => selectRestroom(restroom)}>
-    <div>
-      <div className="name">{restroom.name}</div>
-      <div className="addr">{restroom.address}</div>
-      <div className="badges">
-        {restroom.isPremium && <span className="badge premium">Premium</span>}
-        {restroom.verified && <span className="badge verified">✓ Verified</span>}
-        {restroom.accessible && <span className="badge">♿ Accessible</span>}
-        <span className="badge" style={{fontSize:'.68rem',color:'var(--ink-soft)'}}>Cleaned {restroom.lastCleaned}</span>
+const RestroomListItem = ({ restroom, selectRestroom }) => {
+  const cleanClass = `cleanliness-${restroom.cleanliness}`;
+  return (
+    <button className="restroom-item" onClick={() => selectRestroom(restroom)}>
+      <div>
+        <div className="name">{restroom.name}</div>
+        <div className="addr">{restroom.address}</div>
+        <div className="badges" style={{alignItems:'center',gap:'8px'}}>
+          {restroom.isPremium && <span className="badge premium">💎 Premium</span>}
+          {restroom.verified && <span className="badge verified">✓ Verified</span>}
+          {restroom.accessible && <span className="badge">♿ Accessible</span>}
+          <span className={`cleanliness-badge ${cleanClass}`}>
+            {restroom.cleanlinessPct}% Clean
+          </span>
+        </div>
+        <p style={{fontSize:'.75rem',color:'var(--ink-soft)',marginTop:'4px'}}>Last cleaned {formatMinutes(restroom.lastCleanedTime)}</p>
       </div>
-    </div>
-    <div className="rating-tag">
-      <span className="num">{restroom.rating} ⭐</span>
-      <span className="dist">{restroom.distance}</span>
-    </div>
-  </button>
-);
+      <div className="rating-tag">
+        <span className="num">{restroom.rating} ⭐</span>
+        <span className="dist">{restroom.distance}</span>
+      </div>
+    </button>
+  );
+};
 
-const ReviewItem = ({ user, rating, text, date }) => (
+const ReviewItem = ({ user, rating, text, date, onRespond, isBusinessView }) => (
   <div className="review-card">
     <div className="top">
       <span>{user}</span>
-      <span className="stars">{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>
+      <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
+        <span className="stars">{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>
+        {isBusinessView && <div className="actions"><button onClick={onRespond}>Respond</button></div>}
+      </div>
     </div>
     <p>{text}</p>
     {date && <p style={{fontSize:'.75rem',color:'var(--ink-soft)',marginTop:'4px',marginBottom:0}}>{date}</p>}
   </div>
 );
 
-const FeaturePreview = ({ label, title, description, icon }) => (
-  <div className="feature-preview">
-    <div style={{fontSize:'1.8rem',marginBottom:'8px'}}>{icon}</div>
-    <div className="label">{label}</div>
-    <div className="title">{title}</div>
-    <div className="desc">{description}</div>
+const CheckInCard = ({ restroom, onCheckIn }) => (
+  <div className="check-in-card">
+    <h4>Ready to visit {restroom.name}?</h4>
+    <p>Tap to check in and earn points!</p>
+    <button className="btn btn-success btn-block" onClick={onCheckIn}>📍 Check In Now</button>
+  </div>
+);
+
+const PhotoGallery = ({ photos, onAddPhoto, isEditable }) => (
+  <div className="photo-gallery">
+    {photos.map((p, i) => (
+      <div key={i} className="photo-item">
+        <img src={p} alt={`Photo ${i+1}`} />
+        {isEditable && <button className="delete-btn">✕</button>}
+      </div>
+    ))}
+    {isEditable && (
+      <div className="photo-item placeholder" onClick={onAddPhoto}>
+        +
+      </div>
+    )}
   </div>
 );
 
@@ -506,7 +622,7 @@ const HomeTab = ({ profile }) => (
     <div className="stat-grid">
       <StatCard icon="⭐" label="Avg Rating" value="4.7" />
       <StatCard icon="🏅" label="Points Earned" value={profile.points} />
-      <StatCard icon="✨" label="Check-ins" value={profile.totalCheckIns} />
+      <StatCard icon="📍" label="Check-ins" value={profile.totalCheckIns} />
       <StatCard icon="📝" label="Reviews" value={profile.totalReviews} />
     </div>
     <div className="card accent-card card-pad">
@@ -523,57 +639,84 @@ const HomeTab = ({ profile }) => (
   </div>
 );
 
-/* ============ MAPS TAB ============ */
-const MapsTab = ({ restrooms, selectRestroom, isPremiumUser }) => {
+/* ============ MAPS TAB WITH REAL MAP & GEOLOCATION ============ */
+const MapsTab = ({ restrooms, selectRestroom, isPremiumUser, userLocation, setUserLocation }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterAccessible, setFilterAccessible] = useState(false);
   const [filterRating, setFilterRating] = useState(false);
   const [filterRecent, setFilterRecent] = useState(false);
+  const [filterPremium, setFilterPremium] = useState(false);
+  const mapContainer = useRef(null);
+  const map = useRef(null);
+
+  useEffect(() => {
+    if (!mapContainer.current) return;
+    
+    // Initialize Mapbox (placeholder - requires API token)
+    if (MAPBOX_TOKEN !== 'PLACEHOLDER_MAPBOX_API_TOKEN' && window.mapboxgl) {
+      window.mapboxgl.accessToken = MAPBOX_TOKEN;
+      map.current = new window.mapboxgl.Map({
+        container: mapContainer.current,
+        style: 'mapbox://styles/mapbox/streets-v12',
+        center: [userLocation.lng, userLocation.lat],
+        zoom: 14
+      });
+
+      // Add markers for restrooms
+      restrooms.forEach(r => {
+        new window.mapboxgl.Marker()
+          .setLngLat([r.lng, r.lat])
+          .setPopup(new window.mapboxgl.Popup().setHTML(`<strong>${r.name}</strong><br/>${r.rating}⭐`))
+          .addTo(map.current);
+      });
+    }
+  }, [userLocation, restrooms]);
+
+  const handleGeoLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
+        },
+        (error) => console.warn('Geolocation error:', error)
+      );
+    }
+  };
 
   const filtered = restrooms
     .filter(r =>
       (r.name.toLowerCase().includes(searchTerm.toLowerCase()) || r.address.toLowerCase().includes(searchTerm.toLowerCase())) &&
       (!filterAccessible || r.accessible) &&
       (!filterRating || r.rating >= 4.0) &&
-      (!filterRecent || r.isPremium)
+      (!filterRecent || r.cleanlinessPct >= 85) &&
+      (!filterPremium || r.isPremium)
     )
     .sort((a, b) => {
       if (filterRating) return b.rating - a.rating;
-      if (filterRecent) return a.distance.localeCompare(b.distance);
       return 0;
     });
 
-  const handleRatingFilterClick = () => {
-    if (!isPremiumUser && !filterRating) {
-      alert('This filter is only available for Premium Users!');
+  const handlePremiumFilter = () => {
+    if (!isPremiumUser) {
+      alert('Premium filter is only available for Premium Users!');
       return;
     }
-    setFilterRating(!filterRating);
-  };
-
-  const handleRecentFilterClick = () => {
-    if (!isPremiumUser && !filterRecent) {
-      alert('Recently Cleaned filter is only available for Premium Users!');
-      return;
-    }
-    setFilterRecent(!filterRecent);
+    setFilterPremium(!filterPremium);
   };
 
   return (
     <div className="stack">
       <h2 className="page-title">Find the Kleenest Spot</h2>
-      <div className="map-placeholder tile-pattern">
-        <span className="pin" style={{ top: '24%', left: '30%' }}>📍</span>
-        <span className="pin" style={{ top: '55%', left: '68%' }}>📍</span>
-        <span className="pin" style={{ top: '70%', left: '22%' }}>📍</span>
-        <div className="cap">🗺️ Interactive map — {filtered.length} result{filtered.length !== 1 ? 's' : ''}</div>
+      <div className="map-container" ref={mapContainer} id="map">
+        <button className="geo-btn" onClick={handleGeoLocation} title="Use my location">📍</button>
       </div>
       <input className="search-input" type="text" placeholder="🔍 Search by name or address..."
         value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
       <div className="chip-row">
         <FilterButton label="♿ ADA Accessible" isActive={filterAccessible} onClick={() => setFilterAccessible(!filterAccessible)} isPremium={false} />
-        <FilterButton label="⭐ 4.0+ Rating" isActive={filterRating} onClick={handleRatingFilterClick} isPremium={true} isPremiumUser={isPremiumUser} />
-        <FilterButton label="🕐 Recently Cleaned" isActive={filterRecent} onClick={handleRecentFilterClick} isPremium={true} isPremiumUser={isPremiumUser} />
+        <FilterButton label="⭐ 4.0+ Rating" isActive={filterRating} onClick={() => setFilterRating(!filterRating)} isPremium={false} />
+        <FilterButton label="✨ Recently Cleaned" isActive={filterRecent} onClick={() => setFilterRecent(!filterRecent)} isPremium={false} />
+        <FilterButton label="💎 Premium Only" isActive={filterPremium} onClick={handlePremiumFilter} isPremium={true} isPremiumUser={isPremiumUser} />
       </div>
       <h3 className="section-title">Nearby Results ({filtered.length})</h3>
       <div className="stack" style={{ gap: 10 }}>
@@ -603,7 +746,7 @@ const ReviewModal = ({ restroomName, rating, setRating, review, setReview, onSub
 );
 
 /* ============ DETAILS TAB ============ */
-const DetailsTab = ({ restroom, reviews, onSubmitReview, setTab }) => {
+const DetailsTab = ({ restroom, reviews, onSubmitReview, onCheckIn, setTab }) => {
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
   const [message, setMessage] = useState('');
@@ -635,20 +778,33 @@ const DetailsTab = ({ restroom, reviews, onSubmitReview, setTab }) => {
     }
   };
 
+  const cleanClass = `cleanliness-${restroom.cleanliness}`;
+
   return (
     <div className="stack">
       <h2 className="page-title brand-color">{restroom.name}</h2>
       <p style={{ color: 'var(--ink-soft)' }}>{restroom.address} • {restroom.distance}</p>
 
+      <CheckInCard restroom={restroom} onCheckIn={() => onCheckIn(restroom)} />
+
       <div className="card accent-card card-pad">
-        <p style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--teal-deep)' }}>{restroom.rating} ⭐ Average Rating</p>
-        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)', marginTop: 2 }}>Based on {restroom.reviews} reviews • Cleaned {restroom.lastCleaned}</p>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div>
+            <p style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--teal-deep)' }}>{restroom.rating} ⭐</p>
+            <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)', marginTop: 2 }}>Based on {restroom.reviews} reviews</p>
+          </div>
+          <span className={`cleanliness-badge ${cleanClass}`} style={{fontSize:'1.1rem',padding:'12px 16px'}}>
+            {restroom.cleanlinessPct}% Clean
+          </span>
+        </div>
       </div>
 
       <div className="card card-pad">
         <h3 className="section-title" style={{ paddingTop: 0 }}>📋 Business Information</h3>
-        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)', marginTop: 6 }}>Hours: {restroom.hours}</p>
-        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Contact: (555) {Math.floor(Math.random()*9000) + 1000}</p>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)', marginTop: 6 }}>Owner: {restroom.owner}</p>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Hours: {restroom.hours.open} - {restroom.hours.close}</p>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Phone: {restroom.businessPhone}</p>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Last cleaned: {formatMinutes(restroom.lastCleanedTime)}</p>
       </div>
 
       <h3 className="section-title">✨ Amenities</h3>
@@ -657,6 +813,13 @@ const DetailsTab = ({ restroom, reviews, onSubmitReview, setTab }) => {
         {restroom.accessible && <li>♿ ADA Accessible</li>}
         {restroom.changing && <li>👶 Baby Changing Station</li>}
       </ul>
+
+      {restroom.photos.length > 0 && (
+        <>
+          <h3 className="section-title">📸 Photos</h3>
+          <PhotoGallery photos={restroom.photos} />
+        </>
+      )}
 
       <button className="btn btn-secondary btn-block" onClick={() => setShowModal(true)}>✍️ Write a Review</button>
 
@@ -722,61 +885,228 @@ const ProfileTab = ({ profile, userId, connection }) => (
       <SettingItem title="Saved Locations (Premium)" description="View your list of preferred restrooms." isAction={profile.subscriptionLevel !== 'Free'} />
       <SettingItem title="Privacy & Security" description="Control your data and account settings." isAction />
     </div>
-
-    <h3 className="section-title">🚀 Coming Soon</h3>
-    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}}>
-      <FeaturePreview icon="📱" label="Coming Soon" title="Mobile App" description="Native iOS & Android apps" />
-      <FeaturePreview icon="🗺️" label="Coming Soon" title="AR View" description="See restrooms in AR" />
-    </div>
   </div>
 );
 
-/* ============ BUSINESS DASHBOARD ============ */
-const DashboardCard = ({ icon, title, description }) => (
-  <div className="dash-card">
+/* ============ BUSINESS DASHBOARD - PHASE 1 COMPLETE ============ */
+const DashboardCard = ({ icon, title, description, onClick }) => (
+  <div className="dash-card" onClick={onClick}>
     <div className="ic">{icon}</div>
     <h4>{title}</h4>
     <p>{description}</p>
   </div>
 );
 
-const BusinessDashboard = () => (
-  <div className="stack">
-    <h2 className="page-title" style={{ color: 'var(--blue)' }}>Business Dashboard</h2>
-    <div className="card accent-card blue card-pad">
-      <p style={{ fontWeight: 800 }}>Your Listing: Clean Spot Cafe</p>
-      <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Current Rating: 4.8 ⭐ (157 visits last month) • Premium Verified ✓</p>
-    </div>
-    <h3 className="section-title">📊 This Month</h3>
-    <div className="stat-grid">
-      <StatCard icon="👥" label="Visits" value="157" />
-      <StatCard icon="⭐" label="Avg Rating" value="4.8" />
-      <StatCard icon="💬" label="Reviews" value="23" />
-      <StatCard icon="⏱️" label="Avg Dwell" value="8m" />
-    </div>
+const BusinessDashboard = ({ businessRestroom, setBusinessTab, businessTab }) => {
+  const [showHoursEditor, setShowHoursEditor] = useState(false);
+  const [showAmenitiesEditor, setShowAmenitiesEditor] = useState(false);
+  const [hours, setHours] = useState(businessRestroom.hours);
+  const [amenities, setAmenities] = useState(businessRestroom.amenities);
+  const [message, setMessage] = useState('');
 
-    <h3 className="section-title">📋 Listing Management</h3>
-    <div className="dash-grid">
-      <DashboardCard icon="✏️" title="Update Details" description="Change amenities and hours." />
-      <DashboardCard icon="💬" title="Respond to Reviews" description="Engage with user feedback." />
-      <DashboardCard icon="📷" title="Add Photos" description="Upload cleanliness photos." />
-      <DashboardCard icon="📌" title="Manage Hours" description="Set opening/closing times." />
-    </div>
+  const handleSaveHours = () => {
+    setMessage('✅ Hours updated successfully!');
+    setTimeout(() => setMessage(''), 3000);
+    setShowHoursEditor(false);
+  };
 
-    <h3 className="section-title">🔧 Analytics & Tools</h3>
-    <div className="dash-grid">
-      <DashboardCard icon="📊" title="View Metrics" description="Detailed user visits analysis." />
-      <DashboardCard icon="🏷️" title="Promotions" description="Create check-in offers." />
-      <DashboardCard icon="🔗" title="QR Codes" description="Generate unique QR codes." />
-      <DashboardCard icon="💰" title="Premium Features" description="Upgrade your listing." />
-    </div>
+  const handleSaveAmenities = () => {
+    setMessage('✅ Amenities updated successfully!');
+    setTimeout(() => setMessage(''), 3000);
+    setShowAmenitiesEditor(false);
+  };
 
-    <h3 className="section-title">🚀 In Development</h3>
-    <div className="card accent-card card-pad" style={{background:'var(--purple-tint)',borderLeftColor:'var(--purple)'}}>
-      <p style={{fontSize:'.88rem',color:'var(--ink-soft)'}}>📅 Maintenance Scheduling • 🤖 AI Cleanliness Tips • 📧 Email Reviews Export • 🌍 Multi-location Support</p>
+  const availableAmenities = [
+    'Soap', 'Paper Towels', 'Hand Dryer', 'Air Dryer', 'Mirrors', 'Ambient Lighting',
+    'Cologne', 'Seat Covers', 'Air Purifier', 'Luxury Amenities'
+  ];
+
+  return (
+    <div className="stack">
+      <h2 className="page-title" style={{ color: 'var(--blue)' }}>Business Dashboard</h2>
+      
+      <div className="card accent-card blue card-pad">
+        <p style={{ fontWeight: 800 }}>Your Listing: {businessRestroom.name}</p>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Current Rating: {businessRestroom.rating} ⭐ ({businessRestroom.reviews} visits) • Verified ✓</p>
+      </div>
+
+      <div className="tabs-row">
+        <button className={`tab-button ${businessTab === 'overview' ? 'active' : ''}`} onClick={() => setBusinessTab('overview')}>Overview</button>
+        <button className={`tab-button ${businessTab === 'listing' ? 'active' : ''}`} onClick={() => setBusinessTab('listing')}>Listing</button>
+        <button className={`tab-button ${businessTab === 'reviews' ? 'active' : ''}`} onClick={() => setBusinessTab('reviews')}>Reviews</button>
+        <button className={`tab-button ${businessTab === 'analytics' ? 'active' : ''}`} onClick={() => setBusinessTab('analytics')}>Analytics</button>
+      </div>
+
+      {businessTab === 'overview' && (
+        <>
+          <h3 className="section-title">📊 This Month</h3>
+          <div className="business-stat">
+            <div className="business-stat-item">
+              <div className="big">157</div>
+              <div className="label">Check-ins</div>
+            </div>
+            <div className="business-stat-item">
+              <div className="big" style={{color:'var(--gold)'}}>{businessRestroom.rating}</div>
+              <div className="label">Avg Rating</div>
+            </div>
+            <div className="business-stat-item">
+              <div className="big" style={{color:'var(--green)'}}>23</div>
+              <div className="label">New Reviews</div>
+            </div>
+            <div className="business-stat-item">
+              <div className="big">8m</div>
+              <div className="label">Avg Dwell</div>
+            </div>
+          </div>
+
+          <h3 className="section-title">📋 Quick Actions</h3>
+          <div className="dash-grid">
+            <DashboardCard icon="✏️" title="Update Listing" description="Edit hours, amenities, & info." onClick={() => setBusinessTab('listing')} />
+            <DashboardCard icon="💬" title="Review Responses" description="Reply to customer feedback." onClick={() => setBusinessTab('reviews')} />
+            <DashboardCard icon="📊" title="View Analytics" description="Detailed metrics & insights." onClick={() => setBusinessTab('analytics')} />
+            <DashboardCard icon="📸" title="Upload Photos" description="Add cleanliness proof images." />
+          </div>
+        </>
+      )}
+
+      {businessTab === 'listing' && (
+        <>
+          <h3 className="section-title">Business Information</h3>
+          <div className="card card-pad">
+            <label style={{display:'block',marginBottom:'12px'}}>
+              <p style={{fontSize:'.9rem',fontWeight:'600',marginBottom:'4px'}}>Business Name</p>
+              <input className="form-input" type="text" defaultValue={businessRestroom.name} />
+            </label>
+            <label style={{display:'block',marginBottom:'12px'}}>
+              <p style={{fontSize:'.9rem',fontWeight:'600',marginBottom:'4px'}}>Address</p>
+              <input className="form-input" type="text" defaultValue={businessRestroom.address} />
+            </label>
+            <label style={{display:'block',marginBottom:'12px'}}>
+              <p style={{fontSize:'.9rem',fontWeight:'600',marginBottom:'4px'}}>Phone</p>
+              <input className="form-input" type="tel" defaultValue={businessRestroom.businessPhone} />
+            </label>
+          </div>
+
+          <h3 className="section-title">Operating Hours</h3>
+          <div className="card card-pad">
+            {!showHoursEditor ? (
+              <>
+                <p style={{fontSize:'.9rem',marginBottom:'12px'}}>Open: {hours.open} | Close: {hours.close}</p>
+                <button className="btn btn-ghost" onClick={() => setShowHoursEditor(true)}>Edit Hours</button>
+              </>
+            ) : (
+              <>
+                <div className="hours-form">
+                  <div className="hour-row">
+                    <label>Opening</label>
+                    <input type="time" defaultValue={hours.open.split(' ')[0]} />
+                  </div>
+                  <div className="hour-row">
+                    <label>Closing</label>
+                    <input type="time" defaultValue={hours.close.split(' ')[0]} />
+                  </div>
+                </div>
+                <div className="row-gap" style={{marginTop:'16px'}}>
+                  <button className="btn btn-ghost" onClick={() => setShowHoursEditor(false)}>Cancel</button>
+                  <button className="btn btn-primary" onClick={handleSaveHours}>Save Hours</button>
+                </div>
+              </>
+            )}
+          </div>
+
+          <h3 className="section-title">Amenities</h3>
+          <div className="card card-pad">
+            {!showAmenitiesEditor ? (
+              <>
+                <div style={{marginBottom:'12px'}}>
+                  {amenities.map(a => <span key={a} style={{display:'inline-block',background:'var(--teal-tint)',color:'var(--teal-deep)',padding:'6px 10px',borderRadius:'999px',marginRight:'6px',marginBottom:'6px',fontSize:'.85rem',fontWeight:'600'}}>✓ {a}</span>)}
+                </div>
+                <button className="btn btn-ghost" onClick={() => setShowAmenitiesEditor(true)}>Edit Amenities</button>
+              </>
+            ) : (
+              <>
+                <div className="amenity-manager">
+                  {availableAmenities.map(a => (
+                    <label key={a} className="amenity-checkbox">
+                      <input type="checkbox" defaultChecked={amenities.includes(a)} />
+                      <span>{a}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="row-gap" style={{marginTop:'16px'}}>
+                  <button className="btn btn-ghost" onClick={() => setShowAmenitiesEditor(false)}>Cancel</button>
+                  <button className="btn btn-primary" onClick={handleSaveAmenities}>Save Amenities</button>
+                </div>
+              </>
+            )}
+          </div>
+
+          {message && <div className={`message-banner ${message.startsWith('✅') ? 'ok' : 'err'}`}>{message}</div>}
+        </>
+      )}
+
+      {businessTab === 'reviews' && (
+        <>
+          <h3 className="section-title">📝 Customer Reviews</h3>
+          <ReviewItem user="Mike B." rating={5} text="Immaculate! Best public restroom experience I've had." date="3 days ago" isBusinessView onRespond={() => alert('Respond modal would open')} />
+          <ReviewItem user="Sarah J." rating={4} text="Very clean, but the hand dryer was a bit weak." date="5 days ago" isBusinessView onRespond={() => alert('Respond modal would open')} />
+          <ReviewItem user="Alex T." rating={5} text="Spotless and well-maintained. Great lighting and amenities!" date="1 week ago" isBusinessView onRespond={() => alert('Respond modal would open')} />
+          
+          <h3 className="section-title" style={{marginTop:'24px'}}>Response Template</h3>
+          <div className="card card-pad">
+            <textarea style={{width:'100%',padding:'12px',border:'1px solid var(--tile-line)',borderRadius:'var(--radius-sm)',minHeight:'100px',fontFamily:'inherit'}} placeholder="Write your response to this review..."></textarea>
+            <button className="btn btn-primary" style={{marginTop:'12px'}}>Send Response</button>
+          </div>
+        </>
+      )}
+
+      {businessTab === 'analytics' && (
+        <>
+          <h3 className="section-title">📈 Detailed Analytics</h3>
+          <div className="business-stat">
+            <div className="business-stat-item">
+              <div className="big">4.8</div>
+              <div className="label">Avg Rating</div>
+            </div>
+            <div className="business-stat-item">
+              <div className="big">94%</div>
+              <div className="label">Cleanliness</div>
+            </div>
+            <div className="business-stat-item">
+              <div className="big">285</div>
+              <div className="label">Total Visits</div>
+            </div>
+            <div className="business-stat-item">
+              <div className="big">156</div>
+              <div className="label">Total Reviews</div>
+            </div>
+          </div>
+
+          <h3 className="section-title">📊 Trends This Month</h3>
+          <div className="card card-pad" style={{textAlign:'center',padding:'40px 18px'}}>
+            <p style={{color:'var(--ink-soft)',fontSize:'.9rem'}}>📈 Chart visualization coming soon</p>
+            <p style={{color:'var(--ink-soft)',fontSize:'.85rem',marginTop:'8px'}}>Placeholder for chart data (visits, ratings, reviews over time)</p>
+          </div>
+
+          <h3 className="section-title">🎯 Performance Goals</h3>
+          <div className="card card-pad">
+            <p style={{fontWeight:'600',marginBottom:'12px'}}>Maintain 4.5+ rating ✅ (Current: 4.8)</p>
+            <p style={{fontWeight:'600',marginBottom:'12px'}}>Reach 50 reviews/month ✅ (Current: 23 this month)</p>
+            <p style={{fontWeight:'600'}}>Keep cleanliness above 85% ✅ (Current: 94%)</p>
+          </div>
+        </>
+      )}
+
+      <h3 className="section-title" style={{marginTop:'24px'}}>🔧 Tools & Settings</h3>
+      <div className="dash-grid">
+        <DashboardCard icon="🏷️" title="Promotions" description="Create check-in offers & discounts." />
+        <DashboardCard icon="🔗" title="QR Codes" description="Generate unique codes for your listing." />
+        <DashboardCard icon="📧" title="Email Export" description="Download reviews & analytics as CSV." />
+        <DashboardCard icon="⚙️" title="Settings" description="Account, billing, and preferences." />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ============ APP ROOT ============ */
 function App() {
@@ -789,6 +1119,8 @@ function App() {
   const [localReviews, setLocalReviews] = useState({});
   const [tab, setTab] = useState('Home');
   const [selectedRestroom, setSelectedRestroom] = useState(null);
+  const [businessTab, setBusinessTab] = useState('overview');
+  const [userLocation, setUserLocation] = useState(initialProfile.userLocation);
 
   useEffect(() => {
     let unsubAuth = null;
@@ -845,6 +1177,10 @@ function App() {
     setLocalReviews(prev => ({ ...prev, [restroomId]: [entry, ...(prev[restroomId] || [])] }));
   }, [connection, fb, userId, profile.name]);
 
+  const handleCheckIn = useCallback((restroom) => {
+    alert(`✅ Checked in at ${restroom.name}! +10 points earned`);
+  }, []);
+
   if (loading) return <LoadingScreen message="Getting Kleenest ready..." />;
 
   const isPremiumUser = profile.subscriptionLevel !== 'Free';
@@ -852,16 +1188,16 @@ function App() {
   let content;
   switch (tab) {
     case 'Maps':
-      content = <MapsTab restrooms={restrooms} selectRestroom={selectRestroom} isPremiumUser={isPremiumUser} />;
+      content = <MapsTab restrooms={restrooms} selectRestroom={selectRestroom} isPremiumUser={isPremiumUser} userLocation={userLocation} setUserLocation={setUserLocation} />;
       break;
     case 'Details':
-      content = <DetailsTab restroom={activeRestroom} reviews={localReviews[activeRestroom?.id] || []} onSubmitReview={submitReview} setTab={changeTab} />;
+      content = <DetailsTab restroom={activeRestroom} reviews={localReviews[activeRestroom?.id] || []} onSubmitReview={submitReview} onCheckIn={handleCheckIn} setTab={changeTab} />;
       break;
     case 'Profile':
       content = <ProfileTab profile={profile} userId={userId} connection={connection} />;
       break;
     case 'Business':
-      content = profile.isBusinessUser ? <BusinessDashboard /> : <HomeTab profile={profile} />;
+      content = profile.isBusinessUser ? <BusinessDashboard businessRestroom={restrooms[0]} businessTab={businessTab} setBusinessTab={setBusinessTab} /> : <HomeTab profile={profile} />;
       break;
     default:
       content = <HomeTab profile={profile} />;
