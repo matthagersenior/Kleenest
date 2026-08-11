@@ -1,18 +1,884 @@
-<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kleenest App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <!-- DEV: If you need to sign in with a custom token for local testing,
-         paste the token into the line below (DEV ONLY — do not commit).
-    <script>
-      // window.__initial_auth_token = "PASTE_CUSTOM_TOKEN_HERE";
-    </script>
-    -->
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kleenest — Find the cleanest restroom nearby</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js" crossorigin></script>
+<style>
+  :root{
+    --ink:#16211D;
+    --ink-soft:#5B6D66;
+    --porcelain:#F6F9F7;
+    --surface:#FFFFFF;
+    --teal:#0E7C6B;
+    --teal-deep:#0A5C4F;
+    --teal-tint:#E4F2EE;
+    --blue:#3E7C99;
+    --blue-tint:#E8F1F5;
+    --gold:#E8A23D;
+    --gold-tint:#FBEDD8;
+    --danger:#C1503F;
+    --danger-tint:#FBEAE7;
+    --green:#27AE60;
+    --green-tint:#E8F8F0;
+    --purple:#8B5CF6;
+    --purple-tint:#F3E8FF;
+    --tile-line:#D8DFDC;
+    --radius-sm:10px;
+    --radius-md:16px;
+    --radius-lg:22px;
+    --shadow-sm:0 1px 2px rgba(22,33,29,.06),0 1px 1px rgba(22,33,29,.04);
+    --shadow-md:0 8px 24px rgba(22,33,29,.08);
+    --shadow-lg:0 16px 40px rgba(22,33,29,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--porcelain);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,textarea{font-family:inherit;}
+  button{cursor:pointer;}
+  h1,h2,h3,h4,p,ul{margin:0;}
+  ul{padding:0;list-style:none;}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+
+  .tile-pattern{
+    background-color:var(--porcelain);
+    background-image:
+      linear-gradient(var(--tile-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--tile-line) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+
+  .app-shell{min-height:100vh;display:flex;justify-content:center;padding-bottom:84px;}
+  .app-card{width:100%;max-width:1040px;background:var(--surface);box-shadow:var(--shadow-lg);}
+  @media(min-width:769px){.app-shell{padding:32px 24px 32px;}.app-card{border-radius:var(--radius-lg);}}
+
+  /* ---- top nav (desktop) ---- */
+  .top-nav{display:none;}
+  @media(min-width:769px){
+    .top-nav{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:20px 32px;border-bottom:1px solid var(--tile-line);
+    }
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:50%;
+    background:conic-gradient(from 200deg, var(--teal), var(--blue), var(--teal));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;
+    box-shadow:var(--shadow-sm);
+  }
+  .brand-name{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;color:var(--teal-deep);}
+  .nav-links{display:flex;gap:6px;}
+  .nav-btn{
+    display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+    border:none;background:transparent;color:var(--ink-soft);font-weight:600;font-size:.95rem;
+    transition:background .15s,color .15s;
+  }
+  .nav-btn:hover{background:var(--teal-tint);color:var(--teal-deep);}
+  .nav-btn.active{background:var(--teal);color:#fff;}
+
+  /* ---- bottom nav (mobile) ---- */
+  .bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;background:var(--surface);
+    border-top:1px solid var(--tile-line);display:flex;justify-content:space-around;
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(22,33,29,.06);z-index:40;
+  }
+  @media(min-width:769px){.bottom-nav{display:none;}}
+  .bottom-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:12px;color:var(--ink-soft);}
+  .bottom-btn.active{color:var(--teal-deep);background:var(--teal-tint);}
+  .bottom-btn .ic{font-size:1.15rem;}
+  .bottom-btn .lb{font-size:.68rem;font-weight:600;}
+
+  .app-main{padding:20px 18px 32px;min-height:60vh;}
+  @media(min-width:769px){.app-main{padding:28px 32px 40px;}}
+
+  .stack{display:flex;flex-direction:column;gap:18px;}
+  .row-gap{display:flex;gap:12px;}
+
+  .status-pill{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.02em;}
+  .status-pill .dot{width:7px;height:7px;border-radius:50%;}
+  .status-pill.local{background:var(--gold-tint);color:#8a5b12;}
+  .status-pill.local .dot{background:var(--gold);}
+  .status-pill.firebase{background:var(--teal-tint);color:var(--teal-deep);}
+  .status-pill.firebase .dot{background:var(--teal);}
+
+  h2.page-title{font-size:1.7rem;font-weight:800;letter-spacing:-0.02em;color:var(--ink);}
+  h2.page-title.brand-color{color:var(--teal-deep);}
+  h3.section-title{font-size:1.05rem;font-weight:700;color:var(--ink);padding-top:6px;}
+
+  .card{background:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);border:1px solid var(--tile-line);}
+  .card-pad{padding:18px;}
+  .accent-card{border-left:4px solid var(--teal);background:var(--teal-tint);}
+  .accent-card.blue{border-left-color:var(--blue);background:var(--blue-tint);}
+  .accent-card.green{border-left-color:var(--green);background:var(--green-tint);}
+  .accent-card.purple{border-left-color:var(--purple);background:var(--purple-tint);}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .stat-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);}
+  .stat-card .ic{font-size:1.3rem;}
+  .stat-card .val{font-size:1.4rem;font-weight:800;margin-top:4px;}
+  .stat-card .lb{font-size:.78rem;color:var(--ink-soft);font-weight:600;}
+
+  .feed-item{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-sm);padding:12px 14px;}
+  .feed-item .who{font-weight:700;color:var(--teal-deep);}
+  .feed-item p{font-size:.88rem;color:var(--ink-soft);}
+
+  .search-input{width:100%;padding:13px 14px;border:1px solid var(--tile-line);border-radius:var(--radius-sm);font-size:.95rem;background:var(--surface);}
+  .search-input:focus{border-color:var(--teal);outline:none;}
+
+  .chip-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;}
+  .chip{
+    display:flex;align-items:center;gap:6px;white-space:nowrap;padding:9px 14px;border-radius:999px;
+    border:1px solid var(--tile-line);background:var(--surface);color:var(--ink-soft);font-weight:600;font-size:.85rem;
+    cursor:pointer;transition:all .15s;
+  }
+  .chip:hover{border-color:var(--teal);background:var(--teal-tint);}
+  .chip.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .chip .lock{font-size:.75rem;opacity:.8;}
+
+  .map-placeholder{
+    position:relative;height:280px;border-radius:var(--radius-md);border:1px solid var(--tile-line);
+    overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, #f0faf7 0%, #e8f1f5 100%);
+  }
+  .map-placeholder .pin{position:absolute;font-size:1.8rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2));cursor:pointer;transition:transform .15s;}
+  .map-placeholder .pin:hover{transform:scale(1.2);}
+  .map-placeholder .cap{
+    position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:8px 16px;border-radius:999px;
+    font-size:.78rem;font-weight:700;color:var(--ink-soft);box-shadow:var(--shadow-md);
+  }
+
+  .restroom-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:14px 16px;cursor:pointer;transition:all .15s;}
+  .restroom-item:hover{border-color:var(--teal);box-shadow:var(--shadow-md);}
+  .restroom-item .name{font-weight:700;font-size:.98rem;}
+  .restroom-item .addr{font-size:.8rem;color:var(--ink-soft);margin-top:2px;}
+  .restroom-item .badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .badge{font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--tile-line);color:var(--ink-soft);}
+  .badge.premium{background:var(--gold-tint);color:#8a5b12;}
+  .badge.verified{background:var(--green-tint);color:var(--green);}
+  .rating-tag{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;}
+  .rating-tag .num{font-weight:800;color:var(--teal-deep);font-size:1.1rem;}
+  .rating-tag .dist{font-size:.72rem;color:var(--ink-soft);}
+
+  .btn{border:none;border-radius:var(--radius-sm);padding:13px 18px;font-weight:700;font-size:.92rem;transition:filter .15s,background .15s;}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover{background:var(--teal-deep);}
+  .btn-secondary{background:var(--blue);color:#fff;}
+  .btn-secondary:hover{filter:brightness(.92);}
+  .btn-success{background:var(--green);color:#fff;}
+  .btn-success:hover{filter:brightness(.92);}
+  .btn-ghost{background:var(--tile-line);color:var(--ink);}
+  .btn-ghost:hover{filter:brightness(.96);}
+  .btn-block{width:100%;}
+  .btn-sm{padding:8px 14px;font-size:.82rem;border-radius:999px;}
+
+  .amenity-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .amenity-grid li{display:flex;align-items:center;gap:8px;font-size:.88rem;}
+
+  .message-banner{padding:12px 14px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;}
+  .message-banner.ok{background:var(--teal-tint);color:var(--teal-deep);}
+  .message-banner.err{background:var(--danger-tint);color:var(--danger);}
+  .message-banner.info{background:var(--blue-tint);color:var(--blue);}
+
+  .review-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-sm);padding:12px 14px;margin-top:10px;}
+  .review-card .top{display:flex;justify-content:space-between;font-weight:700;font-size:.88rem;}
+  .review-card .stars{color:var(--gold);font-size:.8rem;}
+  .review-card p{font-size:.85rem;color:var(--ink-soft);margin-top:4px;}
+  .review-empty{font-size:.85rem;color:var(--ink-soft);font-style:italic;}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(22,33,29,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60;}
+  .modal-box{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:420px;padding:22px;animation:slideUp .25s ease-out;}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .star-row{display:flex;gap:4px;margin:14px 0;}
+  .star-row .star{font-size:2.1rem;color:var(--tile-line);cursor:pointer;transition:transform .15s;}
+  .star-row .star:hover{transform:scale(1.2);}
+  .star-row .star.on{color:var(--gold);}
+  .modal-box textarea{width:100%;padding:12px;border:1px solid var(--tile-line);border-radius:var(--radius-sm);resize:vertical;font-size:.9rem;margin-bottom:14px;}
+
+  .profile-card{display:flex;align-items:center;gap:14px;padding:20px;border-radius:var(--radius-lg);border-top:4px solid var(--teal);background:linear-gradient(135deg, rgba(14,124,107,.05) 0%, rgba(62,124,153,.05) 100%);}
+  .avatar{width:58px;height:58px;border-radius:50%;background:var(--teal-tint);display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0;box-shadow:var(--shadow-sm);}
+  .profile-name{font-size:1.25rem;font-weight:800;}
+  .profile-sub{font-size:.88rem;color:var(--ink-soft);font-weight:600;}
+  .biz-tag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--blue-tint);color:var(--blue);padding:3px 10px;border-radius:999px;margin-top:4px;}
+
+  .connection-row{display:flex;justify-content:space-between;align-items:center;background:var(--porcelain);border:1px solid var(--tile-line);border-radius:var(--radius-sm);padding:10px 14px;font-size:.78rem;}
+  .connection-row code{font-size:.72rem;background:var(--tile-line);padding:1px 6px;border-radius:4px;font-family:monospace;}
+
+  .badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .trophy-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:14px 8px;text-align:center;transition:all .15s;}
+  .trophy-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+  .trophy-card .ic{font-size:1.5rem;}
+  .trophy-card p{font-size:.72rem;font-weight:700;margin-top:4px;}
+  .trophy-card.empty{border-style:dashed;color:var(--ink-soft);}
+
+  .settings-list{border-radius:var(--radius-md);overflow:hidden;}
+  .settings-row{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid var(--tile-line);}
+  .settings-row:last-child{border-bottom:none;}
+  .settings-row .t{font-weight:700;font-size:.92rem;}
+  .settings-row .d{font-size:.78rem;color:var(--ink-soft);}
+  .settings-row a.manage{font-size:.85rem;font-weight:700;color:var(--teal);cursor:pointer;}
+  .switch{width:42px;height:24px;background:var(--tile-line);border-radius:999px;position:relative;flex-shrink:0;cursor:pointer;transition:background .15s;}
+  .switch.on{background:var(--teal);}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left .15s;}
+  .switch.on::after{left:20px;}
+
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .dash-card{background:var(--surface);border:1px solid var(--tile-line);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-sm);cursor:pointer;transition:all .15s;}
+  .dash-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+  .dash-card .ic{font-size:1.5rem;}
+  .dash-card h4{font-weight:700;font-size:.95rem;margin-top:4px;}
+  .dash-card p{font-size:.78rem;color:var(--ink-soft);margin-top:2px;}
+
+  .feature-preview{background:linear-gradient(135deg, var(--purple-tint) 0%, var(--blue-tint) 100%);border:2px dashed var(--purple);border-radius:var(--radius-md);padding:18px;text-align:center;}
+  .feature-preview .label{font-size:.72rem;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.05em;}
+  .feature-preview .title{font-size:1.1rem;font-weight:800;color:var(--ink);margin-top:6px;}
+  .feature-preview .desc{font-size:.82rem;color:var(--ink-soft);margin-top:4px;}
+
+  .loading-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+  .spinner{width:48px;height:48px;border-radius:50%;border:4px solid var(--tile-line);border-top-color:var(--teal);animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-screen p{font-weight:600;color:var(--ink-soft);}
+
+  @media (prefers-reduced-motion: reduce){
+    .spinner{animation:none;}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="module">
+  window.kleenestInitFirebase = async function (config) {
+    try {
+      const [{ initializeApp }, authMod, storeMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js'),
+      ]);
+      const app = initializeApp(config);
+      const auth = authMod.getAuth(app);
+      const db = storeMod.getFirestore(app);
+      return {
+        db, auth,
+        signInAnonymously: authMod.signInAnonymously,
+        onAuthStateChanged: authMod.onAuthStateChanged,
+        doc: storeMod.doc,
+        collection: storeMod.collection,
+        setDoc: storeMod.setDoc,
+        addDoc: storeMod.addDoc,
+        onSnapshot: storeMod.onSnapshot,
+      };
+    } catch (err) {
+      console.warn('[Kleenest] Firebase unavailable, continuing in local demo mode:', err);
+      return null;
+    }
+  };
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useCallback } = React;
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
+};
+const FIREBASE_CONFIGURED = firebaseConfig.apiKey !== "YOUR_API_KEY";
+const NAMESPACE = "kleenest-app";
+
+function userDocRef(fb, userId, ...segments) {
+  return fb.doc(fb.db, "artifacts", NAMESPACE, "users", userId, ...segments);
+}
+function publicCollectionRef(fb, name) {
+  return fb.collection(fb.db, "artifacts", NAMESPACE, "public", "data", name);
+}
+
+/* ============ ENHANCED MOCK DATA ============ */
+const mockRestroomData = [
+  { 
+    id: 'r1', 
+    name: 'Clean Spot Cafe', 
+    address: '456 Main St, Downtown', 
+    rating: 4.8, 
+    distance: '0.2 mi', 
+    isPremium: true, 
+    accessible: true, 
+    changing: true, 
+    verified: true,
+    amenities: ['Soap', 'Paper Towels', 'Hand Dryer', 'Mirrors', 'Ambient Lighting'],
+    hours: '6am - 10pm',
+    reviews: 157,
+    lastCleaned: '2 hours ago'
+  },
+  { 
+    id: 'r2', 
+    name: 'Public Library West', 
+    address: '100 Elm St, Arts District', 
+    rating: 3.8, 
+    distance: '0.5 mi', 
+    isPremium: false, 
+    accessible: true, 
+    changing: false, 
+    verified: true,
+    amenities: ['Soap', 'Air Dryer', 'Paper Towels'],
+    hours: '8am - 6pm',
+    reviews: 89,
+    lastCleaned: '4 hours ago'
+  },
+  { 
+    id: 'r3', 
+    name: 'Transit Center Rest Area', 
+    address: '789 Oak Ave, Transportation Hub', 
+    rating: 2.9, 
+    distance: '1.1 mi', 
+    isPremium: false, 
+    accessible: false, 
+    changing: false, 
+    verified: false,
+    amenities: ['Soap'],
+    hours: '24/7',
+    reviews: 42,
+    lastCleaned: '8 hours ago'
+  },
+  { 
+    id: 'r4', 
+    name: 'Riverside Shopping Center', 
+    address: '234 River Rd, Shopping District', 
+    rating: 4.3, 
+    distance: '0.8 mi', 
+    isPremium: true, 
+    accessible: true, 
+    changing: true, 
+    verified: true,
+    amenities: ['Soap', 'Hand Dryer', 'Paper Towels', 'Cologne', 'Seat Covers'],
+    hours: '7am - 11pm',
+    reviews: 203,
+    lastCleaned: '1 hour ago'
+  },
+  { 
+    id: 'r5', 
+    name: 'Health & Wellness Center', 
+    address: '555 Wellness Ave, Medical District', 
+    rating: 4.9, 
+    distance: '1.3 mi', 
+    isPremium: false, 
+    accessible: true, 
+    changing: true, 
+    verified: true,
+    amenities: ['Soap', 'Paper Towels', 'Hand Dryer', 'Air Purifier', 'Luxury Amenities'],
+    hours: '6am - 9pm',
+    reviews: 312,
+    lastCleaned: '30 minutes ago'
+  },
+];
+
+const initialProfile = {
+  name: 'Traveler Joe',
+  email: 'traveler.joe@email.com',
+  isBusinessUser: false,
+  points: 340,
+  badges: ['First Check-in', '5-Star Reviewer', 'Eco Warrior', 'Cleanliness Champion'],
+  subscriptionLevel: 'Premium',
+  avatar: '🧑‍🦱',
+  joinDate: 'Jan 2024',
+  totalCheckIns: 47,
+  totalReviews: 28,
+};
+
+/* ============ PRESENTATIONAL COMPONENTS ============ */
+const LoadingScreen = ({ message }) => (
+  <div className="loading-screen">
+    <div className="spinner"></div>
+    <p>{message}</p>
+  </div>
+);
+
+const StatCard = ({ icon, label, value }) => (
+  <div className="stat-card">
+    <div className="ic">{icon}</div>
+    <div className="val">{value}</div>
+    <div className="lb">{label}</div>
+  </div>
+);
+
+const FilterButton = ({ label, isActive, onClick, isPremium, isPremiumUser }) => (
+  <button className={`chip ${isActive ? 'active' : ''}`} onClick={onClick}>
+    <span>{label}</span>
+    {isPremium && !isPremiumUser && <span className="lock">🔒</span>}
+  </button>
+);
+
+const RestroomListItem = ({ restroom, selectRestroom }) => (
+  <button className="restroom-item" onClick={() => selectRestroom(restroom)}>
+    <div>
+      <div className="name">{restroom.name}</div>
+      <div className="addr">{restroom.address}</div>
+      <div className="badges">
+        {restroom.isPremium && <span className="badge premium">Premium</span>}
+        {restroom.verified && <span className="badge verified">✓ Verified</span>}
+        {restroom.accessible && <span className="badge">♿ Accessible</span>}
+        <span className="badge" style={{fontSize:'.68rem',color:'var(--ink-soft)'}}>Cleaned {restroom.lastCleaned}</span>
+      </div>
+    </div>
+    <div className="rating-tag">
+      <span className="num">{restroom.rating} ⭐</span>
+      <span className="dist">{restroom.distance}</span>
+    </div>
+  </button>
+);
+
+const ReviewItem = ({ user, rating, text, date }) => (
+  <div className="review-card">
+    <div className="top">
+      <span>{user}</span>
+      <span className="stars">{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>
+    </div>
+    <p>{text}</p>
+    {date && <p style={{fontSize:'.75rem',color:'var(--ink-soft)',marginTop:'4px',marginBottom:0}}>{date}</p>}
+  </div>
+);
+
+const FeaturePreview = ({ label, title, description, icon }) => (
+  <div className="feature-preview">
+    <div style={{fontSize:'1.8rem',marginBottom:'8px'}}>{icon}</div>
+    <div className="label">{label}</div>
+    <div className="title">{title}</div>
+    <div className="desc">{description}</div>
+  </div>
+);
+
+/* ============ NAVIGATION ============ */
+const TABS = [
+  { id: 'Home', icon: '🏠' },
+  { id: 'Maps', icon: '🗺️' },
+  { id: 'Details', icon: '🧼' },
+  { id: 'Profile', icon: '👤' },
+];
+
+const TopNav = ({ tab, setTab, isBusinessUser }) => {
+  const tabs = isBusinessUser ? [...TABS, { id: 'Business', icon: '📈' }] : TABS;
+  return (
+    <div className="top-nav tile-pattern">
+      <div className="brand">
+        <div className="brand-mark">K</div>
+        <span className="brand-name">Kleenest</span>
+      </div>
+      <div className="nav-links">
+        {tabs.map(t => (
+          <button key={t.id} className={`nav-btn ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
+            <span>{t.icon}</span><span>{t.id}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const BottomNav = ({ tab, setTab, isBusinessUser }) => {
+  const tabs = isBusinessUser ? [...TABS, { id: 'Business', icon: '📈' }] : TABS;
+  return (
+    <div className="bottom-nav">
+      {tabs.map(t => (
+        <button key={t.id} className={`bottom-btn ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
+          <span className="ic">{t.icon}</span>
+          <span className="lb">{t.id}</span>
+        </button>
+      ))}
+    </div>
+  );
+};
+
+/* ============ HOME TAB ============ */
+const HomeTab = ({ profile }) => (
+  <div className="stack">
+    <h2 className="page-title brand-color">Welcome back, {profile.name}!</h2>
+    <div className="stat-grid">
+      <StatCard icon="⭐" label="Avg Rating" value="4.7" />
+      <StatCard icon="🏅" label="Points Earned" value={profile.points} />
+      <StatCard icon="✨" label="Check-ins" value={profile.totalCheckIns} />
+      <StatCard icon="📝" label="Reviews" value={profile.totalReviews} />
+    </div>
+    <div className="card accent-card card-pad">
+      <h4 style={{ fontWeight: 800, marginBottom: 4 }}>🎉 Featured Promotion</h4>
+      <p style={{ fontSize: '.88rem', color: 'var(--ink-soft)' }}>Earn double points when you check in at Premium restrooms this week!</p>
+    </div>
+    <h3 className="section-title">🌐 Community Activity</h3>
+    <div className="stack" style={{ gap: 10 }}>
+      <div className="feed-item"><span>⭐</span><p><span className="who">Sarah M.</span> left a 5-star review at Riverside Shopping Center</p></div>
+      <div className="feed-item"><span>🏆</span><p><span className="who">Alex K.</span> earned the 'Cleanliness Champion' badge!</p></div>
+      <div className="feed-item"><span>📍</span><p><span className="who">Jordan P.</span> checked in at Health & Wellness Center</p></div>
+      <div className="feed-item"><span>✨</span><p><span className="who">Casey R.</span> earned 50 bonus points this month</p></div>
+    </div>
+  </div>
+);
+
+/* ============ MAPS TAB ============ */
+const MapsTab = ({ restrooms, selectRestroom, isPremiumUser }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterAccessible, setFilterAccessible] = useState(false);
+  const [filterRating, setFilterRating] = useState(false);
+  const [filterRecent, setFilterRecent] = useState(false);
+
+  const filtered = restrooms
+    .filter(r =>
+      (r.name.toLowerCase().includes(searchTerm.toLowerCase()) || r.address.toLowerCase().includes(searchTerm.toLowerCase())) &&
+      (!filterAccessible || r.accessible) &&
+      (!filterRating || r.rating >= 4.0) &&
+      (!filterRecent || r.isPremium)
+    )
+    .sort((a, b) => {
+      if (filterRating) return b.rating - a.rating;
+      if (filterRecent) return a.distance.localeCompare(b.distance);
+      return 0;
+    });
+
+  const handleRatingFilterClick = () => {
+    if (!isPremiumUser && !filterRating) {
+      alert('This filter is only available for Premium Users!');
+      return;
+    }
+    setFilterRating(!filterRating);
+  };
+
+  const handleRecentFilterClick = () => {
+    if (!isPremiumUser && !filterRecent) {
+      alert('Recently Cleaned filter is only available for Premium Users!');
+      return;
+    }
+    setFilterRecent(!filterRecent);
+  };
+
+  return (
+    <div className="stack">
+      <h2 className="page-title">Find the Kleenest Spot</h2>
+      <div className="map-placeholder tile-pattern">
+        <span className="pin" style={{ top: '24%', left: '30%' }}>📍</span>
+        <span className="pin" style={{ top: '55%', left: '68%' }}>📍</span>
+        <span className="pin" style={{ top: '70%', left: '22%' }}>📍</span>
+        <div className="cap">🗺️ Interactive map — {filtered.length} result{filtered.length !== 1 ? 's' : ''}</div>
+      </div>
+      <input className="search-input" type="text" placeholder="🔍 Search by name or address..."
+        value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+      <div className="chip-row">
+        <FilterButton label="♿ ADA Accessible" isActive={filterAccessible} onClick={() => setFilterAccessible(!filterAccessible)} isPremium={false} />
+        <FilterButton label="⭐ 4.0+ Rating" isActive={filterRating} onClick={handleRatingFilterClick} isPremium={true} isPremiumUser={isPremiumUser} />
+        <FilterButton label="🕐 Recently Cleaned" isActive={filterRecent} onClick={handleRecentFilterClick} isPremium={true} isPremiumUser={isPremiumUser} />
+      </div>
+      <h3 className="section-title">Nearby Results ({filtered.length})</h3>
+      <div className="stack" style={{ gap: 10 }}>
+        {filtered.length > 0 ? filtered.map(r => <RestroomListItem key={r.id} restroom={r} selectRestroom={selectRestroom} />) : <p style={{textAlign:'center',color:'var(--ink-soft)'}}>No restrooms match your filters. Try adjusting your search.</p>}
+      </div>
+    </div>
+  );
+};
+
+/* ============ REVIEW MODAL ============ */
+const ReviewModal = ({ restroomName, rating, setRating, review, setReview, onSubmit, onClose }) => (
+  <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-box" onClick={e => e.stopPropagation()}>
+      <h3 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: 6 }}>Review {restroomName}</h3>
+      <div className="star-row">
+        {[1, 2, 3, 4, 5].map(s => (
+          <span key={s} className={`star ${rating >= s ? 'on' : ''}`} onClick={() => setRating(s)}>★</span>
+        ))}
+      </div>
+      <textarea rows="4" placeholder="Share your experience (min 10 characters)..." value={review} onChange={e => setReview(e.target.value)}></textarea>
+      <div className="row-gap">
+        <button className="btn btn-ghost" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" style={{ flex: 1 }} onClick={onSubmit}>Submit Review</button>
+      </div>
+    </div>
+  </div>
+);
+
+/* ============ DETAILS TAB ============ */
+const DetailsTab = ({ restroom, reviews, onSubmitReview, setTab }) => {
+  const [rating, setRating] = useState(0);
+  const [review, setReview] = useState('');
+  const [message, setMessage] = useState('');
+  const [showModal, setShowModal] = useState(false);
+
+  if (!restroom) {
+    return (
+      <div className="stack" style={{ alignItems: 'center', textAlign: 'center', paddingTop: 40 }}>
+        <p style={{ fontWeight: 700, color: 'var(--ink-soft)' }}>No restroom selected.</p>
+        <button className="btn btn-primary" onClick={() => setTab('Maps')}>Go to Maps to Select a Restroom</button>
+      </div>
+    );
+  }
+
+  const handleSubmit = async () => {
+    if (rating === 0 || review.length < 10) {
+      setMessage('Please provide a rating and a review of at least 10 characters.');
+      return;
+    }
+    try {
+      await onSubmitReview(restroom.id, rating, review);
+      setMessage('✅ Review submitted. Thanks for keeping it Kleenest!');
+      setRating(0);
+      setReview('');
+      setShowModal(false);
+      setTimeout(() => setMessage(''), 4000);
+    } catch (err) {
+      setMessage(`❌ Could not submit review: ${err.message}`);
+    }
+  };
+
+  return (
+    <div className="stack">
+      <h2 className="page-title brand-color">{restroom.name}</h2>
+      <p style={{ color: 'var(--ink-soft)' }}>{restroom.address} • {restroom.distance}</p>
+
+      <div className="card accent-card card-pad">
+        <p style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--teal-deep)' }}>{restroom.rating} ⭐ Average Rating</p>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)', marginTop: 2 }}>Based on {restroom.reviews} reviews • Cleaned {restroom.lastCleaned}</p>
+      </div>
+
+      <div className="card card-pad">
+        <h3 className="section-title" style={{ paddingTop: 0 }}>📋 Business Information</h3>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)', marginTop: 6 }}>Hours: {restroom.hours}</p>
+        <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Contact: (555) {Math.floor(Math.random()*9000) + 1000}</p>
+      </div>
+
+      <h3 className="section-title">✨ Amenities</h3>
+      <ul className="amenity-grid card card-pad">
+        {restroom.amenities.map(a => <li key={a}>✅ {a}</li>)}
+        {restroom.accessible && <li>♿ ADA Accessible</li>}
+        {restroom.changing && <li>👶 Baby Changing Station</li>}
+      </ul>
+
+      <button className="btn btn-secondary btn-block" onClick={() => setShowModal(true)}>✍️ Write a Review</button>
+
+      {message && <div className={`message-banner ${message.startsWith('✅') ? 'ok' : 'err'}`}>{message}</div>}
+
+      <h3 className="section-title">⭐ Recent Reviews</h3>
+      <ReviewItem user="Mike B." rating={5} text="Immaculate! Best public restroom experience I've had." date="3 days ago" />
+      <ReviewItem user="Sarah J." rating={4} text="Very clean, but the hand dryer was a bit weak." date="5 days ago" />
+      <ReviewItem user="Alex T." rating={5} text="Spotless and well-maintained. Great lighting and amenities!" date="1 week ago" />
+      {reviews.length > 0 && reviews.map((r, i) => <ReviewItem key={i} user={r.userName} rating={r.rating} text={r.text} date="Just now" />)}
+
+      {showModal && (
+        <ReviewModal restroomName={restroom.name} rating={rating} setRating={setRating}
+          review={review} setReview={setReview} onSubmit={handleSubmit} onClose={() => setShowModal(false)} />
+      )}
+    </div>
+  );
+};
+
+/* ============ PROFILE TAB ============ */
+const SettingItem = ({ title, description, isAction, defaultOn }) => (
+  <div className="settings-row">
+    <div>
+      <div className="t">{title}</div>
+      <div className="d">{description}</div>
+    </div>
+    {isAction ? <a className="manage" href="#">Manage</a> : <div className={`switch ${defaultOn ? 'on' : ''}`}></div>}
+  </div>
+);
+
+const ProfileTab = ({ profile, userId, connection }) => (
+  <div className="stack">
+    <h2 className="page-title">Your Kleenest Profile</h2>
+    <div className="card profile-card">
+      <div className="avatar">{profile.avatar}</div>
+      <div>
+        <div className="profile-name">{profile.name}</div>
+        <div className="profile-sub">{profile.subscriptionLevel} User • Joined {profile.joinDate}</div>
+        {profile.isBusinessUser && <span className="biz-tag">Business Account</span>}
+      </div>
+    </div>
+
+    <div className="connection-row">
+      <span className={`status-pill ${connection === 'firebase' ? 'firebase' : 'local'}`}>
+        <span className="dot"></span>{connection === 'firebase' ? 'Connected to Firebase' : 'Local demo mode'}
+      </span>
+      <code>{userId ? userId.slice(0, 10) : ''}…</code>
+    </div>
+
+    <h3 className="section-title">🏆 Your Achievements</h3>
+    <div className="badge-grid">
+      {profile.badges.map(b => (
+        <div key={b} className="trophy-card"><div className="ic">🏆</div><p>{b}</p></div>
+      ))}
+      <div className="trophy-card empty"><div className="ic">❓</div><p>Next Badge</p></div>
+    </div>
+
+    <h3 className="section-title">⚙️ Settings & Preferences</h3>
+    <div className="card settings-list">
+      <SettingItem title="Email Notifications" description="Get alerts for reviews and badges." defaultOn />
+      <SettingItem title="Push Notifications" description="Mobile app alerts (when available)." defaultOn={false} />
+      <SettingItem title="Subscription" description={`Manage your ${profile.subscriptionLevel} plan.`} isAction />
+      <SettingItem title="Saved Locations (Premium)" description="View your list of preferred restrooms." isAction={profile.subscriptionLevel !== 'Free'} />
+      <SettingItem title="Privacy & Security" description="Control your data and account settings." isAction />
+    </div>
+
+    <h3 className="section-title">🚀 Coming Soon</h3>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}}>
+      <FeaturePreview icon="📱" label="Coming Soon" title="Mobile App" description="Native iOS & Android apps" />
+      <FeaturePreview icon="🗺️" label="Coming Soon" title="AR View" description="See restrooms in AR" />
+    </div>
+  </div>
+);
+
+/* ============ BUSINESS DASHBOARD ============ */
+const DashboardCard = ({ icon, title, description }) => (
+  <div className="dash-card">
+    <div className="ic">{icon}</div>
+    <h4>{title}</h4>
+    <p>{description}</p>
+  </div>
+);
+
+const BusinessDashboard = () => (
+  <div className="stack">
+    <h2 className="page-title" style={{ color: 'var(--blue)' }}>Business Dashboard</h2>
+    <div className="card accent-card blue card-pad">
+      <p style={{ fontWeight: 800 }}>Your Listing: Clean Spot Cafe</p>
+      <p style={{ fontSize: '.85rem', color: 'var(--ink-soft)' }}>Current Rating: 4.8 ⭐ (157 visits last month) • Premium Verified ✓</p>
+    </div>
+    <h3 className="section-title">📊 This Month</h3>
+    <div className="stat-grid">
+      <StatCard icon="👥" label="Visits" value="157" />
+      <StatCard icon="⭐" label="Avg Rating" value="4.8" />
+      <StatCard icon="💬" label="Reviews" value="23" />
+      <StatCard icon="⏱️" label="Avg Dwell" value="8m" />
+    </div>
+
+    <h3 className="section-title">📋 Listing Management</h3>
+    <div className="dash-grid">
+      <DashboardCard icon="✏️" title="Update Details" description="Change amenities and hours." />
+      <DashboardCard icon="💬" title="Respond to Reviews" description="Engage with user feedback." />
+      <DashboardCard icon="📷" title="Add Photos" description="Upload cleanliness photos." />
+      <DashboardCard icon="📌" title="Manage Hours" description="Set opening/closing times." />
+    </div>
+
+    <h3 className="section-title">🔧 Analytics & Tools</h3>
+    <div className="dash-grid">
+      <DashboardCard icon="📊" title="View Metrics" description="Detailed user visits analysis." />
+      <DashboardCard icon="🏷️" title="Promotions" description="Create check-in offers." />
+      <DashboardCard icon="🔗" title="QR Codes" description="Generate unique QR codes." />
+      <DashboardCard icon="💰" title="Premium Features" description="Upgrade your listing." />
+    </div>
+
+    <h3 className="section-title">🚀 In Development</h3>
+    <div className="card accent-card card-pad" style={{background:'var(--purple-tint)',borderLeftColor:'var(--purple)'}}>
+      <p style={{fontSize:'.88rem',color:'var(--ink-soft)'}}>📅 Maintenance Scheduling • 🤖 AI Cleanliness Tips • 📧 Email Reviews Export • 🌍 Multi-location Support</p>
+    </div>
+  </div>
+);
+
+/* ============ APP ROOT ============ */
+function App() {
+  const [loading, setLoading] = useState(true);
+  const [connection, setConnection] = useState('local');
+  const [fb, setFb] = useState(null);
+  const [userId, setUserId] = useState(null);
+  const [profile, setProfile] = useState(initialProfile);
+  const [restrooms] = useState(mockRestroomData);
+  const [localReviews, setLocalReviews] = useState({});
+  const [tab, setTab] = useState('Home');
+  const [selectedRestroom, setSelectedRestroom] = useState(null);
+
+  useEffect(() => {
+    let unsubAuth = null;
+    (async () => {
+      if (FIREBASE_CONFIGURED && window.kleenestInitFirebase) {
+        const instance = await window.kleenestInitFirebase(firebaseConfig);
+        if (instance) {
+          try {
+            await instance.signInAnonymously(instance.auth);
+            unsubAuth = instance.onAuthStateChanged(instance.auth, (user) => {
+              if (user) {
+                setUserId(user.uid);
+                setFb(instance);
+                setConnection('firebase');
+              }
+              setLoading(false);
+            });
+            return;
+          } catch (err) {
+            console.warn('[Kleenest] Firebase sign-in failed, using local demo mode:', err);
+          }
+        }
+      }
+      setUserId('local-' + Math.random().toString(36).slice(2, 10));
+      setLoading(false);
+    })();
+    return () => { if (unsubAuth) unsubAuth(); };
+  }, []);
+
+  useEffect(() => {
+    if (connection !== 'firebase' || !fb || !userId) return;
+    const ref = userDocRef(fb, userId, 'profiles', 'main');
+    const unsub = fb.onSnapshot(ref, (snap) => {
+      if (snap.exists()) {
+        setProfile(p => ({ ...initialProfile, ...snap.data() }));
+      } else {
+        fb.setDoc(ref, initialProfile, { merge: true }).catch(() => {});
+      }
+    });
+    return () => unsub();
+  }, [connection, fb, userId]);
+
+  const selectRestroom = useCallback((r) => { setSelectedRestroom(r); setTab('Details'); }, []);
+  const changeTab = useCallback((t) => {
+    if (t === 'Maps' && selectedRestroom) setSelectedRestroom(null);
+    setTab(t);
+  }, [selectedRestroom]);
+
+  const submitReview = useCallback(async (restroomId, rating, text) => {
+    const entry = { rating, text, userName: profile.name, timestamp: new Date().toISOString() };
+    if (connection === 'firebase' && fb) {
+      await fb.addDoc(publicCollectionRef(fb, 'restroom_reviews'), { restroomId, userId, ...entry });
+    }
+    setLocalReviews(prev => ({ ...prev, [restroomId]: [entry, ...(prev[restroomId] || [])] }));
+  }, [connection, fb, userId, profile.name]);
+
+  if (loading) return <LoadingScreen message="Getting Kleenest ready..." />;
+
+  const isPremiumUser = profile.subscriptionLevel !== 'Free';
+  const activeRestroom = selectedRestroom || restrooms[0];
+  let content;
+  switch (tab) {
+    case 'Maps':
+      content = <MapsTab restrooms={restrooms} selectRestroom={selectRestroom} isPremiumUser={isPremiumUser} />;
+      break;
+    case 'Details':
+      content = <DetailsTab restroom={activeRestroom} reviews={localReviews[activeRestroom?.id] || []} onSubmitReview={submitReview} setTab={changeTab} />;
+      break;
+    case 'Profile':
+      content = <ProfileTab profile={profile} userId={userId} connection={connection} />;
+      break;
+    case 'Business':
+      content = profile.isBusinessUser ? <BusinessDashboard /> : <HomeTab profile={profile} />;
+      break;
+    default:
+      content = <HomeTab profile={profile} />;
+  }
+
+  return (
+    <div className="app-shell">
+      <div className="app-card">
+        <TopNav tab={tab} setTab={changeTab} isBusinessUser={profile.isBusinessUser} />
+        <main className="app-main">{content}</main>
+        <BottomNav tab={tab} setTab={changeTab} isBusinessUser={profile.isBusinessUser} />
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
 </html>
